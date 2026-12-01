@@ -8,7 +8,7 @@
   :root {
     --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1f22; --muted: #5d6168; --line: #dcd9d1;
     --ok: #1f7a3a; --ok-bg: #e5f3e8; --bad: #b3261e; --bad-bg: #fbe7e5; --accent: #1f5fa8; --anchor: #c87814;
-    --full: #28aa28; --staff: #963caa; --margin: #1e6ec8; --staffname: #be6e96;
+    --full: #28aa28; --staff: #963caa; --margin: #1e6ec8; --staffname: #be6e96; --namekept: #00aac8; --added: #dc2828;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
@@ -66,6 +66,58 @@
   .stat div { font-size: 26px; font-weight: 650; }
   .stat span { color: var(--muted); font-size: 14px; }
   .stat.full div { color: var(--full); } .stat.staff div { color: var(--staff); } .stat.margin div { color: var(--margin); }
+  .stat.name div { color: var(--namekept); }
+  .plain { margin: 0 0 12px; font-size: 16px; }
+  .stat.added div { color: var(--added); }
+  .stat.rtime { border-style: dashed; } .stat.rtime div { color: var(--muted); }
+  .sigs { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .sigs th, .sigs td { padding: 8px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  .sigs th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  .sigs th small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .sigs td small { color: var(--muted); }
+  .sigs tr.gone td { opacity: .55; }
+  .sigs .thumb { width: 200px; max-height: 130px; object-fit: contain; border: 1px solid var(--line); border-radius: 5px; background: #fff; display: block; }
+  .tdot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  .tdot.full { background: var(--full); } .tdot.staff { background: var(--staff); } .tdot.margin { background: var(--margin); } .tdot.reviewer { background: var(--added); }
+  .muted { color: var(--muted); }
+  .mini { padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .mini:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
+  .mini.on { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+  .mini:disabled { opacity: .5; cursor: not-allowed; }
+  .edit { position: relative; cursor: crosshair; user-select: none; }
+  .edit img { display: block; }
+  .layer { position: absolute; inset: 0; }
+  .ov { position: absolute; border: 2px solid transparent; border-radius: 2px; cursor: pointer; }
+  .ov:hover { border-color: var(--bad); background: rgba(179, 38, 30, .08); }
+  .ov.rm { border-color: var(--bad); background: rgba(179, 38, 30, .28); }
+  .ov.gone { border: 2px dashed #888; }
+  .ov.back { border-color: var(--ok); background: rgba(31, 122, 58, .2); }
+  .ov.add { border: 2px dashed var(--added); background: rgba(220, 40, 40, .15); }
+  .tools { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
+  .tools .mini { min-width: 34px; }
+  .tools .zlabel { min-width: 58px; }
+  .tools .sep { width: 12px; }
+  .zoombox { overflow: auto; max-height: 82vh; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .zoombox .edit img { width: 100%; border: 0; border-radius: 0; }
+  .pair.zoomed { grid-template-columns: 1fr; }
+  .ov.sig { border-width: 3px; }
+  .ov.sig.full { border-color: var(--full); } .ov.sig.staff { border-color: var(--staff); }
+  .ov.sig.margin { border-color: var(--margin); } .ov.sig.reviewer { border-color: var(--added); }
+  .ov.sig:hover { border-color: var(--bad); background: rgba(179, 38, 30, .12); }
+  .ov.keptn { border: 2px solid var(--namekept); pointer-events: none; }
+  .ov.gone { border: 2px dashed #999; pointer-events: none; }
+  .ov.ghost { pointer-events: none; }
+  #main:not(.review-on) .rv-only { display: none; }
+  #main.review-on .rv-off { display: none; }
+  #main:not(.review-on) .edit { cursor: default; }
+  #main:not(.review-on) .ov.sig { pointer-events: none; }
+  .mini.big { padding: 8px 16px; font-size: 15px; }
+  .review:not(.open) { border-left-color: var(--line); }
+  .review { border-left: 5px solid var(--added); }
+  .dl.stale { background: #b9c3cf; pointer-events: none; }
+  .dl { display: inline-block; padding: 9px 16px; border-radius: 8px; background: var(--accent); color: #fff !important;
+        text-decoration: none; font-weight: 600; }
+  .dl:hover { filter: brightness(1.1); }
   .counts { font-size: 15px; color: var(--muted); margin: -4px 0 10px; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .pair figure, .proof figure { margin: 0; }
@@ -96,7 +148,7 @@
 <body>
 <header>
   <h1>Automatic Signature Redaction</h1>
-  <p>Scanned Baguio City ordinances &rarr; DocTR anchors &rarr; OpenCV detection (full, staff and margin signatures) &rarr; permanent pixel redaction &rarr; verification</p>
+  <p>Scanned Baguio City ordinances &rarr; DocTR anchors &rarr; OpenCV detection (full, staff and margin signatures) &rarr; permanent pixel redaction (printed names kept) &rarr; verification</p>
 </header>
 <div class="wrap">
   <aside>
@@ -146,7 +198,8 @@ function loadHistory() {
         : (j.warnings || []).includes('no_full_signature') ? ['warn', 'check by eye']
         : ['ok', 'safe'];
       const sigs = j.state === 'done' && bt.full != null
-        ? ` &middot; ${bt.full} full${bt.staff ? `, ${bt.staff} staff` : ''}${bt.margin ? `, ${bt.margin} margin` : ''}` : '';
+        ? ` &middot; ${bt.full} full${bt.staff ? `, ${bt.staff} staff` : ''}${bt.margin ? `, ${bt.margin} margin` : ''}`
+          + ((j.review || {}).added ? `, ${j.review.added} added` : '') + ((j.review || {}).removed ? `, ${j.review.removed} removed` : '') : '';
       return `<button class="hist${j.id === currentJob ? ' active' : ''}" data-id="${esc(j.id)}">
         <span class="n">${esc(j.name.replace(/\.pdf$/i, ''))}</span>
         <span class="m"><i class="dot ${cls}"></i>${esc(j.started)} &middot; ${label}${sigs}</span></button>`;
@@ -167,6 +220,8 @@ function showJob(id) {
   });
 }
 loadHistory();
+// #job=<id> opens a run of this session directly (also keeps the view on reload)
+if (/^#job=\w+$/.test(location.hash)) showJob(location.hash.slice(5));
 
 // choose a file (drop or click) -> it is shown in the drop area, which then takes no other file;
 // pick the digital-PDF option -> press Redact. "Remove" clears the file so another one can be chosen.
@@ -235,21 +290,26 @@ function follow(id, shown) {
   }), 250);
 }
 
+// ---- review edits ("fix before download"): kept on the page until Apply or Clear
+let REVIEW = null;   // {job, add: [{page, box: [fx0, fy0, fx1, fy1]}], remove: Set(ids), restore: Set(ids)}
+const TYPE_LABEL = {full: 'Full signature', staff: 'Staff signature', margin: 'Margin signature', reviewer: 'Added by reviewer'};
+
 function render(s) {
-  const r = s.result, f = n => `/files/${s.id}/${n}`;
-  const two = !!r.marks;      // marks on: two usual-method variants (signature pages only / same boxes)
+  const r = s.result, f = n => `/files/${s.id}/${n}?v=${r.rev || 0}`;
+  REVIEW = {job: s.id, add: [], remove: new Set(), restore: new Set(), sigs: r.sigs || []};
   const warn = r.warnings || [], notScanned = r.scope === 'not_scanned', isDigital = r.scope === 'digital';
   const keep = r.digital_mode === 'keep_text';
+  const rv = r.review || {};
+  const reviewed = r.rev ? `<span class="badge muted">reviewed: ${rv.added || 0} added, ${rv.removed || 0} removed</span>` : '';
   const status = notScanned ? '<span class="badge bad">NOT REDACTED &mdash; not a scanned document</span>'
     : !r.ok ? '<span class="badge bad">NOT SAFE &mdash; needs review</span>'
-    : isDigital && warn.includes('no_full_signature') ? '<span class="badge warn">CHECK BY EYE &mdash; no signature found</span>'
+    : isDigital && warn.includes('no_full_signature') && !rv.added ? '<span class="badge warn">CHECK BY EYE &mdash; no signature found</span>'
       + `<span class="badge muted">digital PDF, ${keep ? 'text kept' : 'flattened'}</span>`
     : isDigital ? `<span class="badge ok">SAFE &mdash; digital PDF, ${keep ? 'text kept' : 'flattened'}</span>`
-    : warn.includes('no_full_signature') ? '<span class="badge warn">CHECK BY EYE &mdash; no signature found</span>'
+    : warn.includes('no_full_signature') && !rv.added ? '<span class="badge warn">CHECK BY EYE &mdash; no signature found</span>'
       + '<span class="badge muted">file verification passed</span>'
     : '<span class="badge ok">SAFE &mdash; verification passed</span>';
-  $('#state').outerHTML = `<span class="badge info">${esc(r.provenance)}</span>` + status;
-  const t = r.timings;
+  $('#state').outerHTML = `<span class="badge info">${esc(r.provenance)}</span>` + status + reviewed;
   const card = document.querySelector('#main .card');
   const bt = r.by_type || {full: r.signatures, staff: 0, margin: 0};
   const markTiles = r.marks ? `
@@ -257,11 +317,11 @@ function render(s) {
     <div class="stat margin"><div>${bt.margin}</div><span>margin signatures</span></div>` : '';
   card.insertAdjacentHTML('beforeend', `<div class="stats">
     <div class="stat full"><div>${bt.full}</div><span>full signatures</span></div>${markTiles}
+    ${rv.added ? `<div class="stat added"><div>${rv.added}</div><span>added by reviewer</span></div>` : ''}
+    <div class="stat name"><div>${r.names_kept ?? 0}</div><span>printed names kept</span></div>
     <div class="stat"><div>${r.pages}</div><span>pages</span></div>
-    <div class="stat"><div>${r.pipeline_s.toFixed(1)} s</div><span>total pipeline time</span></div>
-    <div class="stat"><div>${t.ocr.toFixed(1)} s</div><span>OCR (GPU)</span></div>
-    <div class="stat"><div>${(t.detect + t.ingest).toFixed(1)} s</div><span>ingest + detection</span></div>
-    <div class="stat"><div>${(t.redact + t.verify).toFixed(1)} s</div><span>redact + verify</span></div></div>`);
+    <div class="stat"><div>${r.pipeline_s.toFixed(1)} s</div><span>system time</span></div>
+    ${r.review_s ? `<div class="stat rtime"><div>${r.review_s.toFixed(1)} s</div><span>reviewer editing (separate)</span></div>` : ''}</div>`);
 
   let html = '';
   if (isDigital) {
@@ -269,131 +329,237 @@ function render(s) {
     html += `<div class="card notice" style="border-left-color:var(--accent);background:#f3f7fc"><h2 style="color:var(--accent)">Digital PDF &mdash; ${keep ? 'text kept selectable' : 'flattened to images'}</h2>
       <p>Page(s) ${r.not_scan.join(', ')} ${r.not_scan.length > 1 ? 'are' : 'is'} digital (typed or exported${(r.text_pages || []).length ? ', with a text layer' : ''}),
       not a scan. Each page was rendered to an image and searched exactly like a scan.</p>
-      ${keep ? `<p>Under every box the image pixels, the vector strokes and the text were removed with PyMuPDF and a black box drawn;
-      annotations and form / signature fields on a box were deleted; metadata and attachments removed. The rest of the text stays
-      selectable (${r.out_text_chars} characters). A PDF can hide content in many places, so this mode is verified less strictly than
-      flattening &mdash; but the file is still searched for any surviving copy of an original image under a box.</p>`
-      : `<p>The output was rebuilt from page images only: the boxes are black in the pixels, and nothing else was carried over &mdash;
-      no text layer, vector graphics, annotations, signature fields, links, attachments or metadata &mdash; so no hidden copy of a signature
-      can survive. Text in the output is no longer selectable.</p>`}
+      ${keep ? `<p>Under every black area the image pixels, the vector strokes and the text were removed; annotations and form /
+      signature fields on it were deleted; metadata and attachments removed. The rest of the text stays selectable
+      (${r.out_text_chars} characters).</p>`
+      : `<p>The output was rebuilt from page images only, so no hidden copy of a signature can survive. Text in the output is no
+      longer selectable.</p>`}
       ${notes.length ? `<p><b>Notice:</b> ${notes.map(esc).join('; ')}.</p>` : ''}</div>`;
   }
   if (notScanned) {
     html += `<div class="card notice bad"><h2>Outside the scope of this system</h2>
-      <p>Page(s) ${r.not_scan.join(', ')} ${r.not_scan.length > 1 ? 'are' : 'is'} not a single scanned image &mdash; this is a digital
-      (typed or exported) PDF${(r.text_pages || []).length ? ' with a text layer' : ''}.</p>
-      <p>The system redacts <b>scanned</b> Baguio City ordinances by overwriting the pixels of the scan. A digital PDF has no scan to
-      overwrite, and its text and drawings would need a different method, so <b>nothing was redacted</b> and no output file was made.
-      This is the intended, fail-safe behaviour: the batch tool sends such files to <code>needs_review</code>.</p></div>`;
-  } else if (warn.length) {
+      <p>Page(s) ${r.not_scan.join(', ')} ${r.not_scan.length > 1 ? 'are' : 'is'} not a single scanned image, so <b>nothing was
+      redacted</b> and no output file was made.</p></div>`;
+  } else if (warn.length && !rv.added) {
     html += `<div class="card notice"><h2>Check this document by eye</h2>
       ${warn.includes('no_anchors') ? `<p>No ordinance signposts were found on any page: no <i>CERTIFIED CORRECT / Attested / APPROVED</i>
       label and no printed name with an official title under it. The system finds signatures through these signposts, which every
       Baguio City ordinance has. This document looks different, so signatures on it may be missed.</p>` : ''}
       ${warn.includes('no_full_signature') ? `<p><b>No full signature was found.</b> &ldquo;File verification passed&rdquo; only means that
-      whatever was redacted cannot be recovered &mdash; it does not mean the document has no signature. The scope of this study is scanned
-      Baguio City ordinances, 2020&ndash;2026.</p>` : ''}</div>`;
+      whatever was redacted cannot be recovered &mdash; it does not mean the document has no signature. If you see one, drag a box over
+      it on the page below and press <b>Apply</b>.</p>` : ''}</div>`;
   }
+
+  // ---- 1 + 2: what was redacted, one row per signature with a before / after close-up
+  const sigs = r.sigs || [];
+  if (sigs.length) {
+    html += `<div class="card"><h2>Signatures redacted (${sigs.filter(x => !x.removed).length})</h2>
+      <table class="sigs"><thead><tr><th>#</th><th>Page</th><th>Type</th>
+        <th>Before</th><th>After</th><th class="rv-only"></th></tr></thead><tbody>
+      ${sigs.map((x, k) => `<tr class="${x.removed ? 'gone' : ''}" data-row="${x.id}">
+        <td>${k + 1}</td><td>${x.page}</td>
+        <td><span class="tdot ${x.source === 'reviewer' ? 'reviewer' : x.type}"></span>${TYPE_LABEL[x.source === 'reviewer' ? 'reviewer' : x.type]}
+          ${x.removed ? '<br><small class="error">removed by reviewer</small>' : x.name_kept ? '<br><small>printed name kept visible</small>' : ''}</td>
+        <td><img class="thumb" src="${f(x.before)}"></td>
+        <td>${x.after ? `<img class="thumb" src="${f(x.after)}">` : '<span class="muted">not redacted</span>'}</td>
+        <td class="rv-only"><button class="mini" data-toggle="${x.id}">${x.removed ? 'Restore' : 'Remove'}</button></td></tr>`).join('')}
+      </tbody></table></div>`;
+  }
+
+  // ---- page views; the "Before" picture is where boxes are added / removed
   for (const v of r.views) {
     const c = v.counts || {};
     const parts = [[c.full, 'full'], [c.staff, 'staff'], [c.margin, 'margin']].filter(x => x[0]).map(x => `${x[0]} ${x[1]}`);
     html += `<div class="card"><h2>Page ${v.page}: what the system found</h2>
       <p class="counts">${parts.length ? (notScanned ? 'Found (not redacted): ' : 'Redacted on this page: ') + parts.join(', ')
+        + (v.names_kept ? ` &middot; printed name kept visible on ${v.names_kept}` : '')
         : 'Nothing found on this page'}</p>
       <p class="legend"><i style="border-color:var(--anchor)"></i>anchor (label or name/title)
       ${r.marks ? '<i style="border-color:var(--staffname)"></i>staff name' : ''}
       <i style="border-color:var(--full)"></i>full signature
-      ${r.marks ? '<i style="border-color:var(--staff)"></i>staff signature <i style="border-color:var(--margin)"></i>margin signature' : ''}</p>
+      ${r.marks ? '<i style="border-color:var(--staff)"></i>staff signature <i style="border-color:var(--margin)"></i>margin signature' : ''}
+      <i style="border-color:var(--namekept)"></i>printed name kept <span class="${rv.added ? '' : 'rv-only'}"><i style="border-color:var(--added)"></i>added by reviewer</span></p>
       <div class="pair">
-        <figure><img src="${f(v.found)}"><figcaption>Before, with anchors and detected signatures</figcaption></figure>
-        ${v.after ? `<figure><img src="${f(v.after)}"><figcaption>After: the image stored in the redacted PDF</figcaption></figure>`
+        <figure>${notScanned ? `<img src="${f(v.found)}">` : `<div class="tools" data-page="${v.page}">
+            <button class="mini" data-z="-1" title="Zoom out">&minus;</button><button class="mini zlabel" data-zreset title="Back to 100 %">100%</button><button class="mini" data-z="1" title="Zoom in">+</button>
+            <span class="sep rv-only"></span><button class="mini rv-only" data-undo title="Undo (Ctrl+Z)">&#8630; Undo</button><button class="mini rv-only" data-redo title="Redo (Ctrl+Y)">&#8631; Redo</button></div>
+          <div class="zoombox"><div class="edit" data-page="${v.page}"><img src="${f(v.base)}" draggable="false"><div class="layer"></div></div></div>`}
+          <figcaption>Before, with what the system found.<span class="rv-only"> <b>Missed a signature?</b> Drag a box over it. <b>Wrong box?</b> Click it to remove it.</span></figcaption></figure>
+        ${v.after ? `<figure><img src="${f(v.after)}"><figcaption>After: the redacted PDF. Signatures are blacked out; the printed
+          names stay readable.</figcaption></figure>`
           : '<figure><figcaption>Not redacted (see above)</figcaption></figure>'}
       </div></div>`;
   }
-  if (r.recoverable && (r.recoverable.total || (r.recoverable_marks || {}).total)) {
-    const rc = r.recoverable, rm = r.recoverable_marks || {total: 0};
-    const verdict = (rec, hidden) => `<div class="verdict ${rec ? 'bad' : 'ok'}">${rec
-      ? 'Recoverable' + (hidden ? ': hidden copy of the original scan' : '')
-      : 'Not recoverable'}</div>`;
-    const markLine = rm.total ? ` Staff and margin signatures (all ${rm.total} boxes tested, crops not shown):
-      usual method on the same boxes <b>${rm.naive}/${rm.total}</b>, this system <b>${rm.ours}/${rm.total}</b>.` : '';
-    html += two ? `<div class="card"><h2>Is the signature really gone?</h2>
-      <p class="legend">Every image stored inside each saved PDF is extracted (what any free tool such as <code>pdfimages</code> does),
-      and the one closest to the original is compared. The usual PyMuPDF method is run twice:
-      <b>(a) on the signature pages only</b> (${r.sig_pages} of ${r.pages} page(s)), the way signatures are usually redacted by hand, and
-      <b>(b) on exactly the same boxes as this system</b> (${Object.keys(r.boxes || {}).length} page(s)).
-      ${r.sig_pages >= r.pages
-        ? `<b>On this document (a) and (b) give the same result:</b> every one of its ${r.pages} page(s) has a full signature, so (a)
-      redacted every page too, and no page was left unredacted to keep a hidden copy of the original scan. The usual method's leak needs
-      such a page &mdash; on a multi-page ordinance, (a) leaves the pages without signatures unredacted, and they still point to the original
-      scans, so the signature can be recovered from the file. Try a document with more pages to see it.`
-        : `Its leak needs a page left unredacted: those pages still point to the original scans of the redacted pages, so (a) can leak
-      and (b) does not.`}
-      This system is safe either way, and proves it with the checks below.</p>
-      <p class="legend">Full signatures recoverable from the file: usual method (a) <b>${rc.naive_sig}/${rc.total}</b>,
-      (b) <b>${rc.naive}/${rc.total}</b>, this system <b>${rc.ours}/${rc.total}</b>.${markLine}</p>
-      <p class="legend"><b>(a)</b> usual PyMuPDF redaction, signature pages only &nbsp;&middot;&nbsp; <b>(b)</b> usual PyMuPDF
-      redaction, same boxes as this system &nbsp;&middot;&nbsp; <i style="border:0;width:auto;margin:0"></i>&ldquo;Inside the file&rdquo; =
-      the stored image closest to the original, found by extracting every image in the saved PDF</p>`
-      : `<div class="card"><h2>Is the signature really gone?</h2>
-      <p class="legend">Same boxes, two methods. Every image stored inside each saved PDF is extracted (what any free tool such as
-      <code>pdfimages</code> does), and the one closest to the original is compared.
-      Full signatures recoverable from the file: usual method <b>${rc.naive}/${rc.total}</b>, this system <b>${rc.ours}/${rc.total}</b>.</p>`;
-    for (const p of r.proof) {
-      const ours = `<figure><h3>This system: inside the file</h3><img src="${f(p.ours)}">
-          <div class="verdict ${p.ours_recoverable ? 'bad' : 'ok'}">${p.ours_recoverable ? 'Recoverable'
-            : 'Not recoverable: pixels destroyed, no other copy'}</div></figure>`;
-      html += two ? `<div class="proof" style="--cols:5">
-        <figure><h3>Original &middot; p${p.page} #${p.sig}</h3><img src="${f(p.orig)}"></figure>
-        <figure><h3>(a) On screen</h3><img src="${f(p.screen)}"><figcaption>Looks redacted</figcaption></figure>
-        <figure><h3>(a) Inside the file</h3><img src="${f(p.sigonly)}">${verdict(p.sig_recoverable, p.sig_hidden)}</figure>
-        <figure><h3>(b) Inside the file</h3><img src="${f(p.naive)}">${verdict(p.naive_recoverable, p.naive_hidden)}</figure>
-        ${ours}
-      </div>` : `<div class="proof">
-        <figure><h3>Original &middot; p${p.page} #${p.sig}</h3><img src="${f(p.orig)}"></figure>
-        <figure><h3>Usual method: on screen</h3><img src="${f(p.screen)}"><figcaption>Looks redacted</figcaption></figure>
-        <figure><h3>Usual method: inside the file</h3><img src="${f(p.naive)}">${verdict(p.naive_recoverable, p.naive_hidden)}</figure>
-        ${ours}
-      </div>`;
-    }
-    html += '</div>';
+  if (!notScanned) {
+    html += `<div class="card review" id="reviewbar">
+      <div class="rv-off"><h2>Optional: review</h2>
+        <p class="plain">The document above was redacted and verified automatically. If you spot a missed or a wrong box, you can
+        correct it before downloading.</p>
+        <button class="mini big" id="openrev">Review / fix signatures</button></div>
+      <div class="rv-only"><h2>Fix before download</h2>
+        <p class="plain" id="reviewmsg"></p>
+        <button class="redact" id="apply" style="width:auto;display:inline-block;margin:0 10px 0 0;padding:9px 18px" disabled>Apply changes and redact again</button>
+        <button class="mini" id="clearrev" disabled>Clear changes</button>
+        <button class="mini" id="closerev" style="margin-left:6px">Close review tools</button></div></div>`;
   }
+  if (notScanned) { $('#main').insertAdjacentHTML('beforeend', html); return; }
   const vs = r.verify || {};
-  if (isDigital) {
-    html += `<div class="card"><h2>Automatic verification of the output file</h2><ul class="checks">
-      ${keep ? `<li>Every box is solid black on the rendered page (${vs.boxes ?? 0} box(es))</li>
-        <li>Everything outside the boxes looks unchanged (max mean grey difference ${(vs.outside_diff_max ?? 0).toFixed(2)})</li>
-        <li>No character that was inside a box survived; no annotation or form field left on a box</li>
-        <li>No copy of an original image that lay under a box anywhere in the file (${vs.fragment_probes ?? 0} fragments searched)</li>`
-      : `<li>Every page is exactly one full-page image; no text layer, annotations, fields or links</li>
-        <li>Every box is solid black in the stored pixels (${vs.boxes ?? 0} box(es)); outside the boxes the pixels are identical</li>
-        <li>No original image that lay under a box survives in the file (${vs.fragment_probes ?? 0} fragments searched)</li>`}
-      <li>No metadata or attachments; single file revision; same page count and page sizes</li>
-      ${r.problems.length ? `<li class="error">${r.problems.map(esc).join('<br>')}</li>` : ''}</ul>
-      <p class="downloads" style="margin-top:12px">
-      <a href="${f(r.downloads.original)}" target="_blank">Original PDF (${r.sizes_kb.original} KB)</a>
-      <a href="${f(r.downloads.redacted)}" target="_blank">Redacted PDF (${r.sizes_kb.redacted} KB)</a></p></div>`;
-    $('#main').insertAdjacentHTML('beforeend', html);
-    return;
-  }
-  if (notScanned) {
-    html += `<div class="card"><p class="downloads"><a href="${f(r.downloads.original)}" target="_blank">Original PDF (${r.sizes_kb.original} KB)</a></p></div>`;
-    $('#main').insertAdjacentHTML('beforeend', html);
-    return;
-  }
-  html += `<div class="card"><h2>Automatic verification of the output file</h2><ul class="checks">
-    <li>Every redacted box is solid black in the stored image pixels (${vs.boxes ?? 0} box(es))</li>
-    <li>Everything outside the boxes is unchanged (max mean grey difference ${(vs.outside_diff_max ?? 0).toFixed(2)})</li>
-    <li>No leftover copy of an original scan: ${vs.fragment_probes ?? 0} unique fragments of the original images searched, none found</li>
-    <li>Single file revision, same page count and page sizes</li>
+  html += `<div class="card"><h2>Automatic check of the redacted file</h2><ul class="checks">
+    <li>Every black area is solid black in the stored image (${vs.boxes ?? 0} area(s))</li>
+    <li>Everything else, including the kept printed names, is unchanged</li>
+    <li>No hidden copy of the original ${isDigital ? 'page' : 'scan'} is left in the file</li>
     ${r.problems.length ? `<li class="error">${r.problems.map(esc).join('<br>')}</li>` : ''}
     </ul>
     <p class="downloads" style="margin-top:12px">
-      <a href="${f(r.downloads.original)}" target="_blank">Original PDF (${r.sizes_kb.original} KB)</a>
-      <a href="${f(r.downloads.redacted)}" target="_blank">Redacted PDF (${r.sizes_kb.redacted} KB)</a>
-      ${two ? `<a href="${f(r.downloads.naive_sig)}" target="_blank">Usual method (a), signature pages only (${r.sizes_kb.naive_sig} KB)</a>` : ''}
-      <a href="${f(r.downloads.naive)}" target="_blank">Usual method${two ? ' (b), same boxes' : ''} (${r.sizes_kb.naive} KB)</a></p></div>`;
+      <a class="dl" id="download" href="${f(r.downloads.redacted)}" download="${esc(s.name.replace(/\.pdf$/i, ''))}_redacted.pdf">Download the redacted PDF (${r.sizes_kb.redacted} KB)</a></p></div>`;
   $('#main').insertAdjacentHTML('beforeend', html);
+  setupReview(s.id, r);
+}
+
+let reviewOpenFor = null;            // the run whose review tools are open (closed by default)
+function setupReview(jobId, r) {
+  const isOpen = () => reviewOpenFor === jobId;
+  const setOpen = on => { reviewOpenFor = on ? jobId : null; $('#main').classList.toggle('review-on', on);
+    const bar = $('#reviewbar'); if (bar) bar.classList.toggle('open', on); };
+  const shownAt = Date.now();                          // reviewer editing time: result on screen -> Apply
+  const ZOOMS = [1, 1.5, 2, 3, 4];
+  const zoomOf = {};                                   // page -> index into ZOOMS
+  const undo = [], redo = [];
+  const snap = () => JSON.stringify({add: REVIEW.add, remove: [...REVIEW.remove], restore: [...REVIEW.restore]});
+  const load = t => { const o = JSON.parse(t); REVIEW.add = o.add; REVIEW.remove = new Set(o.remove); REVIEW.restore = new Set(o.restore); };
+  function act(fn) { undo.push(snap()); redo.length = 0; fn(); refresh(); }
+  function doUndo() { if (!undo.length) return; redo.push(snap()); load(undo.pop()); refresh(); }
+  function doRedo() { if (!redo.length) return; undo.push(snap()); load(redo.pop()); refresh(); }
+  const sigsOn = page => REVIEW.sigs.filter(x => x.page === page);
+  const pending = () => REVIEW.add.length + REVIEW.remove.size + REVIEW.restore.size;
+  const pct = b => `left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%`;
+  const cls = x => x.source === 'reviewer' ? 'reviewer' : x.type;
+
+  function refresh() {
+    document.querySelectorAll('.edit').forEach(ed => {
+      const page = +ed.dataset.page, v = r.views.find(y => y.page === page);
+      const layer = ed.querySelector('.layer');
+      // removed boxes (pending or already applied) are not drawn as targets: the area is free to draw in
+      layer.innerHTML = (v.kept_n || []).map(b => `<div class="ov keptn" style="${pct(b)}"></div>`).join('')
+        + sigsOn(page).map(x => {
+          const willGo = !x.removed && REVIEW.remove.has(x.id), back = x.removed && REVIEW.restore.has(x.id);
+          if (willGo) return '';
+          if (x.removed && !back) return `<div class="ov gone" style="${pct(x.box_n)}"></div>`;
+          return `<div class="ov sig ${cls(x)}" data-id="${x.id}" style="${pct(x.box_n)}" title="Click to remove this box"></div>`;
+        }).join('')
+        + REVIEW.add.map((a, k) => a.page === page
+          ? `<div class="ov add" data-add="${k}" style="${pct(a.box)}" title="Click to remove this box"></div>` : '').join('');
+      const z = ZOOMS[zoomOf[page] || 0];
+      ed.style.width = (z * 100) + '%';
+      const tb = document.querySelector(`.tools[data-page="${page}"]`);
+      tb.querySelector('.zlabel').textContent = Math.round(z * 100) + '%';
+      tb.querySelector('[data-z="-1"]').disabled = !(zoomOf[page] > 0);
+      tb.querySelector('[data-z="1"]').disabled = (zoomOf[page] || 0) >= ZOOMS.length - 1;
+      ed.closest('.pair').classList.toggle('zoomed', z > 1);
+    });
+    document.querySelectorAll('[data-undo]').forEach(b => b.disabled = !undo.length);
+    document.querySelectorAll('[data-redo]').forEach(b => b.disabled = !redo.length);
+    document.querySelectorAll('[data-toggle]').forEach(b => {
+      const x = REVIEW.sigs.find(y => y.id === +b.dataset.toggle);
+      const on = x.removed ? REVIEW.restore.has(x.id) : REVIEW.remove.has(x.id);
+      b.textContent = x.removed ? (on ? 'Will be restored' : 'Restore') : (on ? 'Will be removed' : 'Remove');
+      b.classList.toggle('on', on);
+    });
+    const n = pending(), msg = $('#reviewmsg');
+    if (msg) msg.innerHTML = n
+      ? `<b>${REVIEW.add.length}</b> box(es) to add, <b>${REVIEW.remove.size}</b> to remove${REVIEW.restore.size ? `, <b>${REVIEW.restore.size}</b> to restore` : ''}.
+         Press <b>Apply</b> to redact the original again with these changes; the new file is checked again before you can download it.`
+      : 'Check the pages above. If the system missed a signature, drag a box over it on a &ldquo;Before&rdquo; picture; if a box is wrong, click it to remove it (or use <b>Remove</b> in the list). Use <b>+</b> / <b>&minus;</b> to zoom and <b>Undo</b> / <b>Redo</b> (Ctrl+Z / Ctrl+Y) to step through your changes. Printed names inside a box you add are kept visible too.';
+    if ($('#apply')) { $('#apply').disabled = !n; $('#clearrev').disabled = !n; }
+    const dl = $('#download');
+    if (dl) dl.classList.toggle('stale', n > 0);
+  }
+  function toggle(id) {
+    const x = REVIEW.sigs.find(y => y.id === id);
+    const set = x.removed ? REVIEW.restore : REVIEW.remove;
+    act(() => set.has(id) ? set.delete(id) : set.add(id));
+  }
+
+  document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => toggle(+b.dataset.toggle));
+  document.querySelectorAll('[data-undo]').forEach(b => b.onclick = doUndo);
+  document.querySelectorAll('[data-redo]').forEach(b => b.onclick = doRedo);
+  document.querySelectorAll('.tools [data-z]').forEach(b => b.onclick = () => {
+    const page = +b.closest('.tools').dataset.page, ed = document.querySelector(`.edit[data-page="${page}"]`);
+    const box = ed.parentElement, old = ZOOMS[zoomOf[page] || 0];
+    const cx = (box.scrollLeft + box.clientWidth / 2) / old, cy = (box.scrollTop + box.clientHeight / 2) / old;
+    zoomOf[page] = Math.min(ZOOMS.length - 1, Math.max(0, (zoomOf[page] || 0) + +b.dataset.z));
+    refresh();
+    const z = ZOOMS[zoomOf[page]];                      // keep the same spot in the middle of the view
+    box.scrollLeft = cx * z - box.clientWidth / 2; box.scrollTop = cy * z - box.clientHeight / 2;
+  });
+  document.querySelectorAll('.tools [data-zreset]').forEach(b => b.onclick = () => {
+    const page = +b.closest('.tools').dataset.page; zoomOf[page] = 0; refresh();
+  });
+
+  // drawing: press and drag = new box (also when it starts on a box); a plain click on a box = remove it
+  let drag = null;
+  document.querySelectorAll('.edit').forEach(ed => {
+    const page = +ed.dataset.page;
+    const pos = e => { const b = ed.getBoundingClientRect();
+      return [Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), Math.min(1, Math.max(0, (e.clientY - b.top) / b.height))]; };
+    ed.onmousedown = e => {
+      if (e.button !== 0 || !isOpen()) return;
+      e.preventDefault();
+      const ghost = document.createElement('div'); ghost.className = 'ov add ghost';
+      ed.querySelector('.layer').appendChild(ghost);
+      drag = {ed, page, pos, start: pos(e), x: e.clientX, y: e.clientY, target: e.target, ghost, box: null};
+    };
+  });
+  if (window._reviewMove) { window.removeEventListener('mousemove', window._reviewMove); window.removeEventListener('mouseup', window._reviewUp); window.removeEventListener('keydown', window._reviewKey); }
+  window._reviewMove = e => {
+    if (!drag) return;
+    const p = drag.pos(e), s0 = drag.start;
+    drag.box = [Math.min(s0[0], p[0]), Math.min(s0[1], p[1]), Math.max(s0[0], p[0]), Math.max(s0[1], p[1])];
+    drag.ghost.style.cssText = pct(drag.box);
+  };
+  window._reviewUp = e => {
+    if (!drag) return;
+    const d = drag; drag = null; d.ghost.remove();
+    const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4;
+    if (!moved) {                                       // a click
+      if (d.target.dataset.id) toggle(+d.target.dataset.id);
+      else if (d.target.dataset.add != null) act(() => REVIEW.add.splice(+d.target.dataset.add, 1));
+      return;
+    }
+    const b = d.box;
+    if (b && (b[2] - b[0]) > 0.005 && (b[3] - b[1]) > 0.003) act(() => REVIEW.add.push({page: d.page, box: b}));
+  };
+  window._reviewKey = e => {
+    if (!(e.ctrlKey || e.metaKey) || REVIEW.job !== jobId || !isOpen()) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); doUndo(); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); doRedo(); }
+  };
+  window.addEventListener('mousemove', window._reviewMove);
+  window.addEventListener('mouseup', window._reviewUp);
+  window.addEventListener('keydown', window._reviewKey);
+
+  if ($('#openrev')) $('#openrev').onclick = () => { setOpen(true); $('#main .card .edit')?.closest('.card').scrollIntoView({behavior: 'smooth'}); };
+  if ($('#closerev')) $('#closerev').onclick = () => {
+    if (pending() && !confirm('Close the review tools and discard the changes you have not applied?')) return;
+    if (pending()) act(() => { REVIEW.add = []; REVIEW.remove.clear(); REVIEW.restore.clear(); });
+    setOpen(false);
+  };
+  if ($('#clearrev')) $('#clearrev').onclick = () => act(() => { REVIEW.add = []; REVIEW.remove.clear(); REVIEW.restore.clear(); });
+  if ($('#apply')) $('#apply').onclick = () => {
+    $('#apply').disabled = true; $('#apply').textContent = 'Redacting again…';
+    fetch(`/api/job/${jobId}/revise`, {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({add: REVIEW.add, remove: [...REVIEW.remove], restore: [...REVIEW.restore],
+                            edit_s: (Date.now() - shownAt) / 1000})})
+      .then(x => x.json().then(j => ({ok: x.ok, j}))).then(({ok, j}) => {
+        if (!ok) { alert(j.error || 'could not apply the changes'); $('#apply').textContent = 'Apply changes and redact again'; refresh(); return; }
+        const wait = setInterval(() => fetch('/api/job/' + jobId).then(x => x.json()).then(st => {
+          if (st.state === 'done' || st.state === 'error') { clearInterval(wait); showJob(jobId); }
+        }), 300);
+      });
+  };
+  setOpen(isOpen());
+  refresh();
 }
 </script>
 </body>

@@ -38,7 +38,9 @@ SPLIT_SHARED = True            # split one ink component that reaches into 2+ si
 SPLIT_MIN_SHARE = 0.20         # ... each holding at least this share of its ink (dev sweep: 0.1 adds FPs, 0.3 no split)
 SPLIT_MIN_PIECE_H_IN = 0.40    # every piece must be at least this tall (signature-sized)
 SPLIT_SAME_ROW_GAP_IN = 0.40   # blocks side by side on one row closer than this = one signatory
-WRITTEN_MAX_WORDS = 4         # a signature written out legibly is read as a short OCR line ...
+BELOW_NAME_IN = 0.6            # ink centred more than this below the signatory's printed name is not the signature
+                               # (revision 2026-12-01, 099-2019: staff initials swallowed); None = off
+WRITTEN_MAX_WORDS = 4        # a signature written out legibly is read as a short OCR line ...
 WRITTEN_INSIDE = 0.5           # ... lying at least this much inside a block's expected signature box
 
 
@@ -242,6 +244,32 @@ def overlap_share(a, b):
     return iw * ih / max(1, small)
 
 
+def printed_name_lines(rec, ppi):
+    """Boxes of the printed-name lines on the page (all-caps signatory names, see anchors.is_name_line)."""
+    from anchors import page_lines, is_name_line, row_join
+    pl = page_lines(rec)
+    return [ln['box'] for j, ln in enumerate(pl) if is_name_line(ln) or is_name_line(row_join(pl, j, ppi))]
+
+
+def trim_below_name(cluster, group, name_lines, ppi):
+    """A signature is written over its printed name. Ink whose centre lies more than BELOW_NAME_IN under that
+    name belongs to something else (staff initials on the names further down, a date stamp): drop it.
+    The name is the block anchor's name line, or - for a label-only group (the title was misread, so no
+    block anchor) - a printed-name line whose centre lies inside the cluster's box."""
+    blocks = [a for a in group['anchors'] if a['kind'] == 'block']
+    if blocks:
+        nb = blocks[-1]['name_box']
+    else:
+        bb = union([c['box'] for c in cluster])
+        inside_ = [n for n in name_lines if inside(centre(n), bb)]
+        if not inside_:
+            return cluster
+        nb = min(inside_, key=lambda n: n[1])           # the topmost name in the cluster is the signatory's
+    limit = nb[3] + BELOW_NAME_IN * ppi
+    kept = [c for c in cluster if centre(c['box'])[1] <= limit]
+    return kept or cluster
+
+
 def detect(gray, rec, anchors=None):
     """gray: page image (H x W uint8). rec: DocTR page record. Returns a list of detections."""
     H, W = gray.shape
@@ -256,6 +284,7 @@ def detect(gray, rec, anchors=None):
     comps = [c for c in components(ink, print_mask(rec, gray.shape, skip=skip), ppi, anymask,
                                    keep_labels=SPLIT_SHARED) if c['hand']]
     groups = anchor_groups(anchors, ppi)
+    name_lines = printed_name_lines(rec, ppi) if BELOW_NAME_IN is not None else []
     if SPLIT_SHARED:
         comps = split_shared(ink, comps, groups, ppi)
     # each handwriting component goes to the anchor group whose expected box centre is nearest,
@@ -293,6 +322,8 @@ def detect(gray, rec, anchors=None):
                     if v >= ROW_OVERLAP * min(bb[3] - bb[1], ob[3] - ob[1]) and hgap <= ROW_EXTEND_IN * ppi:
                         best = best + other
                         grown = True
+        if BELOW_NAME_IN is not None:
+            best = trim_below_name(best, g, name_lines, ppi)
         ink_px = sum(c['area'] for c in best)
         box = union([c['box'] for c in best])
         if ink_px < MIN_SIGNATURE_INK_IN2 * ppi * ppi or (box[2] - box[0]) * (box[3] - box[1]) < MIN_BOX_AREA_IN2 * ppi * ppi:

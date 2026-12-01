@@ -328,13 +328,13 @@ def verify_keep(pdf_in, pdf_out, redacted, scans=None):
     return not problems, problems, stats
 
 
-def redact_digital(pdf_in, pdf_out, boxes_by_page, mode='flatten', scans=None):
-    """-> (done, ok, problems, stats)."""
+def redact_digital(pdf_in, pdf_out, boxes_by_page, mode='flatten', scans=None, pad_in=PAD_IN):
+    """-> (done, ok, problems, stats). pad_in=0 when the boxes are already padded (names.plan_page)."""
     scans = scans or load_pages(pdf_in)
     if mode == 'keep_text':
-        done = keep_text_redact(pdf_in, pdf_out, boxes_by_page, scans)
+        done = keep_text_redact(pdf_in, pdf_out, boxes_by_page, scans, pad_in=pad_in)
         ok, problems, stats = verify_keep(pdf_in, pdf_out, done, scans)
     else:
-        done = flatten_redact(pdf_in, pdf_out, boxes_by_page, scans)
+        done = flatten_redact(pdf_in, pdf_out, boxes_by_page, scans, pad_in=pad_in)
         ok, problems, stats = verify_flat(pdf_in, pdf_out, done, scans)
     return done, ok, problems, stats

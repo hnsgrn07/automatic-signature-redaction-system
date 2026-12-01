@@ -2,6 +2,17 @@
 
 A local web page that runs the full pipeline on one PDF and shows each step: the live stage log, the anchors and signature boxes found, before and after, the automatic verification, and a recovery test against PyMuPDF's usual redaction.
 
+## Revision 2026-12-01 (panel comments)
+
+- **Printed names stay visible.** The signatory's printed name and official title (block anchors, plus a printed-name line found inside a full-signature box when its title was misread) and the staff names are cut out of each black box (`scripts/pipeline/names.py`). The signature is blacked out around the name; ink that lies on the printed letters stays visible with them. Same in the batch CLI (`--no-keep-names` = old behaviour).
+- **Timeline:** one line per stage with its time (loaded, OCR, signatures found, redacted, verified, Done). Per-page and comparison details were removed.
+- **"Is the signature really gone?" removed** (and the usual-method comparison PDF is no longer made). A dev-set precision / recall / F1 table was tried in its place and removed again: accuracy belongs in Chapter 4 / the slides, not next to one live document.
+- **Detection fix (099-2019):** a signature anchored only by a label (its title was misread) could swallow the staff initials below. `detect.BELOW_NAME_IN = 0.6`: ink centred more than 0.6 in below the signatory's printed name is not part of the signature. Dev: full unchanged (868/869), staff 692 -> 694 found, no new false detections.
+- **Download:** only the redacted PDF (the server no longer serves the original or the usual-method file).
+- **Signatures redacted** list: one row per signature (page, type, whether a printed name was kept) with a before / after close-up. The OCR text of the name is not shown (often misread under the ink).
+- **Fix before download** (human review, **hidden by default**: the page shows the automatic result; the *Review / fix signatures* button opens the tools, *Close review tools* hides them again and discards unapplied changes after asking; zoom stays available): on a "Before" picture, drag a box over a missed signature, or click a box (or *Remove* in the list) to drop a wrong one; *Restore* undoes a removal. *Apply changes and redact again* redacts the ORIGINAL again with the edited list and verifies it (no OCR re-run; `POST /api/job/<id>/revise`, body `{"add": [{"page": 1, "box": [x0, y0, x1, y1]}], "remove": [ids], "restore": [ids]}`, box as fractions of the page). Printed names inside a reviewer box are kept too. The "Before" picture has a toolbar: zoom (100-400 %, full resolution), Undo / Redo (also Ctrl+Z / Ctrl+Y). The page draws the signature boxes itself (`p<N>_page.png` holds only the anchors), so a clicked box disappears at once and the area is free to draw in; a drag that starts on a box draws a new box. The timeline shows each review; the download is greyed out while changes are pending.
+- `http://127.0.0.1:8765/#job=<id>` opens a run of the current session directly.
+
 ## Using the page (demo v2)
 
 1. **Choose a PDF:** drop it on the *Redact a PDF* area or click it to browse. The area then shows the chosen file (name and size) and takes no other file until you press **Remove**.

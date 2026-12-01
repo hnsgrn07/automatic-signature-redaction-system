@@ -42,12 +42,14 @@ import detect as detect_mod
 import marks as marks_mod
 import redact as redact_mod
 import digital as digital_mod
+import names as names_mod
 from digital import is_digital, redact_digital
 from ingest import load_pages, to_gray, to_rgb
 from anchors import find_anchors
 from detect import detect
 from marks import detect_marks
-from redact import redact_pdf, verify
+from redact import redact_pdf, verify, PAD_IN, PAGE_WIDTH_IN
+from names import name_rects, plan_page
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATUS_SAFE = 'SAFE'
@@ -146,7 +148,7 @@ def process(path, sub, ocr, out, save_ocr, use_marks=True, digital='flatten'):
     scans = load_pages(path)
     times['ingest_s'] = time.perf_counter() - t
 
-    boxes, manual_pages = {}, []
+    boxes, black, manual_pages = {}, {}, []
     for i, s in enumerate(scans):
         pix = s['pix']
         rec, dt = ocr.page_record(pix)
@@ -164,8 +166,12 @@ def process(path, sub, ocr, out, save_ocr, use_marks=True, digital='flatten'):
         times['detect_s'] += time.perf_counter() - t
         if s['method'] != 'extracted':
             manual_pages.append(i + 1)
+        named = []
         if dets or mk:
             boxes[i] = [d['box'] for d in dets] + [m['box'] for m in mk]
+            # printed names (and titles) stay visible: cut out of the padded boxes (names.py)
+            keeps = name_rects(rec, anc, sanc, [d['box'] for d in dets])
+            black[i], _, named = plan_page(boxes[i], keeps, PAD_IN * pix.width / PAGE_WIDTH_IN, pix.width, pix.height)
         log['pages'].append(dict(
             page=i + 1, width=pix.width, height=pix.height, method=s['method'],
             anchors=[dict(kind=a['kind'], role=a['role'], text=a.get('text'), box=[round(v, 1) for v in a['box']])
@@ -173,7 +179,8 @@ def process(path, sub, ocr, out, save_ocr, use_marks=True, digital='flatten'):
             boxes=[dict(box=[int(v) for v in d['box']], ink_px=int(d['ink']),
                         anchor_kind=d['anchor']['kind'], anchor_role=d['anchor']['role']) for d in dets],
             staff_anchors=[dict(text=a['text'], box=[round(v, 1) for v in a['box']]) for a in sanc],
-            marks=[dict(box=[int(v) for v in m['box']], ink_px=int(m['ink']), type=m['type']) for m in mk]))
+            marks=[dict(box=[int(v) for v in m['box']], ink_px=int(m['ink']), type=m['type']) for m in mk],
+            names_kept=int(sum(named))))
 
     tmp = os.path.join(out, '_tmp', sub)
     os.makedirs(tmp, exist_ok=True)
@@ -184,14 +191,14 @@ def process(path, sub, ocr, out, save_ocr, use_marks=True, digital='flatten'):
         if log['document_kind'] == 'digital' and digital != 'off':
             mode = 'keep_text' if digital == 'keep-text' else 'flatten'
             t = time.perf_counter()
-            done, ok, problems, vstats = redact_digital(path, tmp_pdf, boxes, mode=mode, scans=scans)
+            done, ok, problems, vstats = redact_digital(path, tmp_pdf, black, mode=mode, scans=scans, pad_in=0)
             times['redact_s'] = time.perf_counter() - t     # includes its verification (one call)
             log['digital_mode'] = mode
             log['verify'] = dict(ok=ok, problems=problems, **{k: v for k, v in vstats.items()})
             manual_pages = []                                # handled: not sent to review for being digital
         else:
             t = time.perf_counter()
-            done = redact_pdf(path, tmp_pdf, boxes)
+            done = redact_pdf(path, tmp_pdf, black, pad_in=0)
             times['redact_s'] = time.perf_counter() - t
             t = time.perf_counter()
             ok, problems, vstats = verify(path, tmp_pdf, done)
@@ -205,7 +212,7 @@ def process(path, sub, ocr, out, save_ocr, use_marks=True, digital='flatten'):
     safe = ok and not manual_pages
     log['status'] = STATUS_SAFE if safe else STATUS_REVIEW
     log['problems'] = problems
-    log['redacted_boxes'] = {str(k + 1): v for k, v in done.items()}   # padded pixel boxes, 1-based page keys
+    log['redacted_boxes'] = {str(k + 1): v for k, v in done.items()}   # black rectangles (padded boxes minus kept names), 1-based page keys
 
     if os.path.exists(tmp_pdf):
         if safe:
@@ -242,10 +249,13 @@ def main():
     ap.add_argument('--save-ocr', action='store_true', help='also save the live OCR of every page (for checks)')
     ap.add_argument('--limit', type=int, default=0, help='process only the first N PDFs (for quick tests)')
     ap.add_argument('--no-marks', action='store_true', help='full signatures only (skip staff/margin signatures)')
+    ap.add_argument('--no-keep-names', action='store_true',
+                    help='black out the whole signature box, printed names included (behaviour before 2026-12-01)')
     ap.add_argument('--digital', choices=['flatten', 'keep-text', 'off'], default='flatten',
                     help='digital (typed/exported) PDFs: flatten to images (default, strictly verified), keep text '
                          'selectable (PyMuPDF redaction, verified less strictly), or off (send to needs_review)')
     args = ap.parse_args()
+    names_mod.KEEP_NAMES = not args.no_keep_names
 
     t_run = time.perf_counter()
     started = datetime.datetime.now().isoformat(timespec='seconds')
@@ -274,7 +284,7 @@ def main():
                 marks=not args.no_marks, digital=args.digital,
                 settings=dict(detect=module_settings(detect_mod), anchors=module_settings(anchors_mod),
                               marks=module_settings(marks_mod), digital=module_settings(digital_mod),
-                              redact=module_settings(redact_mod)))
+                              redact=module_settings(redact_mod), names=module_settings(names_mod)))
 
     fields = ['sub', 'file', 'kind', 'status', 'pages', 'boxes', 'marks', 'ingest_s', 'ocr_s', 'detect_s', 'redact_s',
               'verify_s', 'wall_s', 'size_in_kb', 'size_out_kb', 'problems']

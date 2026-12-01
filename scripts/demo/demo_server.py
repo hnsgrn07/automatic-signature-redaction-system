@@ -155,7 +155,7 @@ def finish(job, step, T):
     step('Stage 5 - Verified: ' + ('passed' if ok else 'FAILED - ' + '; '.join(problems)))
     t_done = time.perf_counter() - job['t0']
     # system time, accumulating: a review continues the timeline after the last Done, so it grows with the processing
-    # of each review (not with the reviewer's editing time); tile and Done line show the timeline time
+    # of each review; tile and Done line show the timeline time
     pipeline_s = t_done
     job['offset'] = t_done
 
@@ -167,8 +167,7 @@ def finish(job, step, T):
                pipeline_s=round(pipeline_s, 2), verify=vstats, views=[], sigs=[], rev=rev,
                review=dict(added=sum(1 for s in w['sigs'] if s['source'] == 'reviewer' and not s['removed']),
                            removed=sum(1 for s in w['sigs'] if s['source'] == 'system' and s['removed'])),
-               downloads=dict(redacted='redacted.pdf'), sizes_kb=dict(redacted=os.path.getsize(red) // 1024),
-               review_s=round(job.get('review_s', 0.0), 1))
+               downloads=dict(redacted='redacted.pdf'), sizes_kb=dict(redacted=os.path.getsize(red) // 1024))
     if not_scan:
         res.update(scope='digital', digital_mode=mode, not_scan=not_scan)
         with pymupdf.open(red) as d_red:
@@ -312,17 +311,14 @@ def run_job(job, pdf_path):
             traceback.print_exc()
 
 
-def revise_job(job, add, remove, restore=frozenset(), edit_s=0.0):
+def revise_job(job, add, remove, restore=frozenset()):
     """Reviewer edits ('fix before download'): add boxes (missed signatures), remove boxes (wrong ones);
     then redact the ORIGINAL again with the edited list and verify. No OCR or detection is re-run."""
     def step(msg, t=None):
         job['log'].append(dict(t=round(time.perf_counter() - job['t0'] if t is None else t, 2), msg=msg))
     with GPU_LOCK:
-        # the timeline (system time) continues after the last Done with the processing of this review; the
-        # reviewer's editing time (result on screen -> Apply, measured by the page) is reported separately and is
-        # NOT added to the system time
+        # the timeline (system time) continues after the last Done with the processing of this review
         job['t0'] = time.perf_counter() - job.get('offset', 0.0)
-        job['review_s'] = job.get('review_s', 0.0) + edit_s
         job['state'] = 'running'
         try:
             w = job['work']
@@ -348,8 +344,7 @@ def revise_job(job, add, remove, restore=frozenset(), edit_s=0.0):
             w['sigs'] = [s for s in w['sigs'] if not (s['source'] == 'reviewer' and s['removed'])]
             w['rev'] = w.get('rev', 0) + 1
             step(f'Review {w["rev"]} - {n_add} box(es) added, {n_rm} removed'
-                 + (f', {n_back} restored' if n_back else '') + f' by the reviewer (editing {edit_s:.1f} s, not counted'
-                 ' in the system time); redacting the original again')
+                 + (f', {n_back} restored' if n_back else '') + ' by the reviewer; redacting the original again')
             finish(job, step, dict(ingest=0.0, ocr=0.0, detect=0.0, redact=0.0, verify=0.0))
             job['state'] = 'done'
         except Exception as e:
@@ -443,7 +438,6 @@ class Handler(BaseHTTPRequestHandler):
                 if any(not 1 <= a['page'] <= n or len(a['box']) != 4 for a in add):
                     raise ValueError('bad page or box')
                 remove = {int(x) for x in body.get('remove', [])}
-                edit_s = min(24 * 3600.0, max(0.0, float(body.get('edit_s', 0.0))))
                 restore = {int(x) for x in body.get('restore', [])}
             except Exception as e:
                 return self.send(400, dict(error=f'bad request: {e}'))
@@ -453,7 +447,7 @@ class Handler(BaseHTTPRequestHandler):
             if not add and not remove and not restore:
                 return self.send(400, dict(error='nothing to change'))
             j['state'] = 'queued'
-            threading.Thread(target=revise_job, args=(j, add, remove, restore, edit_s), daemon=True).start()
+            threading.Thread(target=revise_job, args=(j, add, remove, restore), daemon=True).start()
             return self.send(200, dict(job=j['id']))
         digital = parse_qs(u.query).get('digital', ['flatten'])[0]
         if u.path == '/api/run':

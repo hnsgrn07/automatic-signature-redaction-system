@@ -69,7 +69,6 @@
   .stat.name div { color: var(--namekept); }
   .plain { margin: 0 0 12px; font-size: 16px; }
   .stat.added div { color: var(--added); }
-  .stat.rtime { border-style: dashed; } .stat.rtime div { color: var(--muted); }
   .sigs { width: 100%; border-collapse: collapse; font-size: 15px; }
   .sigs th, .sigs td { padding: 8px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
   .sigs th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
@@ -320,8 +319,7 @@ function render(s) {
     ${rv.added ? `<div class="stat added"><div>${rv.added}</div><span>added by reviewer</span></div>` : ''}
     <div class="stat name"><div>${r.names_kept ?? 0}</div><span>printed names kept</span></div>
     <div class="stat"><div>${r.pages}</div><span>pages</span></div>
-    <div class="stat"><div>${r.pipeline_s.toFixed(1)} s</div><span>system time</span></div>
-    ${r.review_s ? `<div class="stat rtime"><div>${r.review_s.toFixed(1)} s</div><span>reviewer editing (separate)</span></div>` : ''}</div>`);
+    <div class="stat"><div>${r.pipeline_s.toFixed(1)} s</div><span>system time</span></div></div>`);
 
   let html = '';
   if (isDigital) {
@@ -421,7 +419,6 @@ function setupReview(jobId, r) {
   const isOpen = () => reviewOpenFor === jobId;
   const setOpen = on => { reviewOpenFor = on ? jobId : null; $('#main').classList.toggle('review-on', on);
     const bar = $('#reviewbar'); if (bar) bar.classList.toggle('open', on); };
-  const shownAt = Date.now();                          // reviewer editing time: result on screen -> Apply
   const ZOOMS = [1, 1.5, 2, 3, 4];
   const zoomOf = {};                                   // page -> index into ZOOMS
   const undo = [], redo = [];
@@ -549,8 +546,7 @@ function setupReview(jobId, r) {
   if ($('#apply')) $('#apply').onclick = () => {
     $('#apply').disabled = true; $('#apply').textContent = 'Redacting again…';
     fetch(`/api/job/${jobId}/revise`, {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({add: REVIEW.add, remove: [...REVIEW.remove], restore: [...REVIEW.restore],
-                            edit_s: (Date.now() - shownAt) / 1000})})
+      body: JSON.stringify({add: REVIEW.add, remove: [...REVIEW.remove], restore: [...REVIEW.restore]})})
       .then(x => x.json().then(j => ({ok: x.ok, j}))).then(({ok, j}) => {
         if (!ok) { alert(j.error || 'could not apply the changes'); $('#apply').textContent = 'Apply changes and redact again'; refresh(); return; }
         const wait = setInterval(() => fetch('/api/job/' + jobId).then(x => x.json()).then(st => {

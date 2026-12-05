@@ -1,0 +1,522 @@
+{
+ "input": "D:\\Thesis\\DEFENSE_DEMO\\CLI input\\2022_082-2022.pdf",
+ "sub": "",
+ "file": "2022_082-2022.pdf",
+ "pages": [
+  {
+   "page": 1,
+   "width": 1275,
+   "height": 1950,
+   "method": "extracted",
+   "anchors": [
+    {
+     "kind": "block",
+     "role": "secretary",
+     "text": "ATTY. BRENNER L. BENGWAYAN / Secretary to the Sangorarisn Ir",
+     "box": [
+      170.9,
+      1146.4,
+      610.8,
+      1209.2
+     ]
+    }
+   ],
+   "boxes": [
+    {
+     "box": [
+      244,
+      1126,
+      673,
+      1256
+     ],
+     "ink_px": 6414,
+     "anchor_kind": "block",
+     "anchor_role": "secretary"
+    }
+   ],
+   "staff_anchors": [],
+   "marks": [
+    {
+     "box": [
+      187,
+      1345,
+      237,
+      1393
+     ],
+     "ink_px": 228,
+     "type": "margin_signature"
+    }
+   ],
+   "names_kept": 1
+  },
+  {
+   "page": 2,
+   "width": 1275,
+   "height": 1950,
+   "method": "extracted",
+   "anchors": [],
+   "boxes": [],
+   "staff_anchors": [],
+   "marks": [
+    {
+     "box": [
+      893,
+      1822,
+      1078,
+      1918
+     ],
+     "ink_px": 1500,
+     "type": "margin_signature"
+    },
+    {
+     "box": [
+      646,
+      1855,
+      706,
+      1932
+     ],
+     "ink_px": 522,
+     "type": "margin_signature"
+    },
+    {
+     "box": [
+      1205,
+      1886,
+      1228,
+      1924
+     ],
+     "ink_px": 264,
+     "type": "margin_signature"
+    }
+   ],
+   "names_kept": 0
+  },
+  {
+   "page": 3,
+   "width": 1275,
+   "height": 1950,
+   "method": "extracted",
+   "anchors": [],
+   "boxes": [],
+   "staff_anchors": [],
+   "marks": [
+    {
+     "box": [
+      817,
+      1831,
+      1042,
+      1926
+     ],
+     "ink_px": 1425,
+     "type": "margin_signature"
+    },
+    {
+     "box": [
+      688,
+      1833,
+      766,
+      1933
+     ],
+     "ink_px": 586,
+     "type": "margin_signature"
+    },
+    {
+     "box": [
+      1180,
+      1880,
+      1212,
+      1915
+     ],
+     "ink_px": 253,
+     "type": "margin_signature"
+    }
+   ],
+   "names_kept": 0
+  },
+  {
+   "page": 4,
+   "width": 1275,
+   "height": 1950,
+   "method": "extracted",
+   "anchors": [
+    {
+     "kind": "label",
+     "role": "CERTIFIED CORRECT",
+     "text": "CERTIFIEDCORRECT:",
+     "box": [
+      717.5,
+      1112.1,
+      957.4,
+      1138.8
+     ]
+    },
+    {
+     "kind": "label",
+     "role": "Attested",
+     "text": "Attested:",
+     "box": [
+      220.5,
+      1293.0,
+      310.0,
+      1319.7
+     ]
+    },
+    {
+     "kind": "label",
+     "role": "APPROVED",
+     "text": "APPROVED:",
+     "box": [
+      715.6,
+      1409.2,
+      850.8,
+      1433.9
+     ]
+    },
+    {
+     "kind": "block",
+     "role": "presiding_officer",
+     "text": "FAUSTINO A. OLOWAN / City kice-Mayor and",
+     "box": [
+      770.8,
+      1199.7,
+      1039.3,
+      1256.8
+     ]
+    },
+    {
+     "kind": "block",
+     "role": "mayor",
+     "text": "BENJAMIN B. MAGANONG / \u00c7ity. Mayor",
+     "box": [
+      768.9,
+      1498.7,
+      1073.6,
+      1553.9
+     ]
+    }
+   ],
+   "boxes": [
+    {
+     "box": [
+      313,
+      1312,
+      547,
+      1438
+     ],
+     "ink_px": 6693,
+     "anchor_kind": "label",
+     "anchor_role": "Attested"
+    },
+    {
+     "box": [
+      781,
+      1450,
+      1132,
+      1612
+     ],
+     "ink_px": 4957,
+     "anchor_kind": "block",
+     "anchor_role": "mayor"
+    },
+    {
+     "box": [
+      761,
+      1116,
+      943,
+      1252
+     ],
+     "ink_px": 3077,
+     "anchor_kind": "block",
+     "anchor_role": "presiding_officer"
+    }
+   ],
+   "staff_anchors": [
+    {
+     "text": "BRENNEREBENGWAYAN",
+     "box": [
+      292.8,
+      1336.8,
+      603.2,
+      1369.2
+     ]
+    },
+    {
+     "text": "ROGERELAOLAWI",
+     "box": [
+      218.6,
+      1605.3,
+      350.0,
+      1630.1
+     ]
+    },
+    {
+     "text": "JONATHANMN ONTANOS",
+     "box": [
+      222.4,
+      1673.9,
+      391.8,
+      1700.5
+     ]
+    },
+    {
+     "text": "FELISA D. RIOTOC",
+     "box": [
+      218.6,
+      1742.4,
+      342.3,
+      1772.9
+     ]
+    }
+   ],
+   "marks": [
+    {
+     "box": [
+      268,
+      1585,
+      301,
+      1623
+     ],
+     "ink_px": 331,
+     "type": "staff_signature"
+    },
+    {
+     "box": [
+      250,
+      1650,
+      364,
+      1732
+     ],
+     "ink_px": 1015,
+     "type": "staff_signature"
+    },
+    {
+     "box": [
+      231,
+      1720,
+      319,
+      1770
+     ],
+     "ink_px": 636,
+     "type": "staff_signature"
+    }
+   ],
+   "names_kept": 6
+  }
+ ],
+ "status": "SAFE",
+ "problems": [],
+ "document_kind": "scanned",
+ "verify": {
+  "ok": true,
+  "problems": [],
+  "boxes": 31,
+  "pages": 4,
+  "fragment_probes": 771,
+  "outside_diff_max": 0.0
+ },
+ "redacted_boxes": {
+  "1": [
+   [
+    239,
+    1121,
+    678,
+    1145
+   ],
+   [
+    401,
+    1145,
+    429,
+    1146
+   ],
+   [
+    612,
+    1145,
+    678,
+    1180
+   ],
+   [
+    608,
+    1180,
+    678,
+    1208
+   ],
+   [
+    239,
+    1208,
+    678,
+    1261
+   ],
+   [
+    182,
+    1340,
+    242,
+    1398
+   ]
+  ],
+  "2": [
+   [
+    888,
+    1817,
+    1083,
+    1923
+   ],
+   [
+    641,
+    1850,
+    711,
+    1937
+   ],
+   [
+    1200,
+    1881,
+    1233,
+    1929
+   ]
+  ],
+  "3": [
+   [
+    812,
+    1826,
+    1047,
+    1931
+   ],
+   [
+    683,
+    1828,
+    771,
+    1938
+   ],
+   [
+    1175,
+    1875,
+    1217,
+    1920
+   ]
+  ],
+  "4": [
+   [
+    308,
+    1307,
+    552,
+    1336
+   ],
+   [
+    308,
+    1370,
+    552,
+    1443
+   ],
+   [
+    776,
+    1445,
+    1137,
+    1498
+   ],
+   [
+    1075,
+    1498,
+    1137,
+    1532
+   ],
+   [
+    776,
+    1532,
+    854,
+    1555
+   ],
+   [
+    989,
+    1532,
+    1137,
+    1555
+   ],
+   [
+    776,
+    1555,
+    1137,
+    1617
+   ],
+   [
+    756,
+    1111,
+    948,
+    1200
+   ],
+   [
+    901,
+    1200,
+    924,
+    1201
+   ],
+   [
+    756,
+    1200,
+    770,
+    1231
+   ],
+   [
+    756,
+    1231,
+    802,
+    1256
+   ],
+   [
+    756,
+    1256,
+    948,
+    1257
+   ],
+   [
+    263,
+    1580,
+    306,
+    1604
+   ],
+   [
+    245,
+    1645,
+    369,
+    1673
+   ],
+   [
+    245,
+    1702,
+    369,
+    1737
+   ],
+   [
+    226,
+    1715,
+    324,
+    1743
+   ],
+   [
+    275,
+    1743,
+    284,
+    1745
+   ],
+   [
+    275,
+    1770,
+    284,
+    1771
+   ],
+   [
+    226,
+    1771,
+    324,
+    1775
+   ]
+  ]
+ },
+ "output": "D:\\Thesis\\DEFENSE_DEMO\\CLI output\\run_20261205_200607\\redacted\\2022_082-2022_redacted.pdf",
+ "timings": {
+  "ingest_s": 0.5,
+  "ocr_s": 3.401,
+  "detect_s": 0.742,
+  "redact_s": 1.675,
+  "verify_s": 1.713,
+  "wall_s": 8.099
+ }
+}

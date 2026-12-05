@@ -22,3 +22,10 @@ packaging/venv/
 packaging/stage/
 packaging/build/
 packaging/dist/
+
+# defense demo backup (branch defense-demo): public CC0 portal ordinances are committed on purpose
+!defense_demo/**/*.pdf
+defense_demo/CLI output/*
+!defense_demo/CLI output/README.txt
+defense_demo/_system/work/demo/
+defense_demo/_system/*/.vscode/

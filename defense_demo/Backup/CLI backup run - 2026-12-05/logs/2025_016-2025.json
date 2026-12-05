@@ -1,0 +1,367 @@
+{
+ "input": "D:\\Thesis\\DEFENSE_DEMO\\CLI input\\2025_016-2025.pdf",
+ "sub": "",
+ "file": "2025_016-2025.pdf",
+ "pages": [
+  {
+   "page": 1,
+   "width": 1275,
+   "height": 1950,
+   "method": "extracted",
+   "anchors": [],
+   "boxes": [],
+   "staff_anchors": [],
+   "marks": [
+    {
+     "box": [
+      819,
+      1870,
+      999,
+      1935
+     ],
+     "ink_px": 1368,
+     "type": "margin_signature"
+    },
+    {
+     "box": [
+      620,
+      1890,
+      694,
+      1935
+     ],
+     "ink_px": 558,
+     "type": "margin_signature"
+    },
+    {
+     "box": [
+      1170,
+      1891,
+      1199,
+      1932
+     ],
+     "ink_px": 321,
+     "type": "margin_signature"
+    }
+   ],
+   "names_kept": 0
+  },
+  {
+   "page": 2,
+   "width": 1275,
+   "height": 1950,
+   "method": "extracted",
+   "anchors": [
+    {
+     "kind": "label",
+     "role": "CERTIFIED CORRECT",
+     "text": "CERTIFIED CORRECT:",
+     "box": [
+      709.9,
+      1194.0,
+      951.7,
+      1220.7
+     ]
+    },
+    {
+     "kind": "label",
+     "role": "Attested",
+     "text": "Attested:",
+     "box": [
+      214.7,
+      1405.4,
+      304.2,
+      1432.0
+     ]
+    },
+    {
+     "kind": "label",
+     "role": "APPROVED",
+     "text": "APPROVED:",
+     "box": [
+      709.9,
+      1538.7,
+      843.2,
+      1563.4
+     ]
+    },
+    {
+     "kind": "block",
+     "role": "presiding_officer",
+     "text": "FAUSTINO A. OLOWAN / City kice-Mayor and",
+     "box": [
+      767.0,
+      1308.3,
+      1033.6,
+      1361.6
+     ]
+    },
+    {
+     "kind": "block",
+     "role": "secretary",
+     "text": "BRENNERI. BNNGWAYAN / Secreihrilto the Sanggunian",
+     "box": [
+      287.1,
+      1470.1,
+      595.6,
+      1527.2
+     ]
+    }
+   ],
+   "boxes": [
+    {
+     "box": [
+      332,
+      1443,
+      534,
+      1538
+     ],
+     "ink_px": 5572,
+     "anchor_kind": "block",
+     "anchor_role": "secretary"
+    },
+    {
+     "box": [
+      784,
+      1604,
+      1081,
+      1732
+     ],
+     "ink_px": 4588,
+     "anchor_kind": "label",
+     "anchor_role": "APPROVED"
+    },
+    {
+     "box": [
+      784,
+      1229,
+      945,
+      1353
+     ],
+     "ink_px": 3158,
+     "anchor_kind": "block",
+     "anchor_role": "presiding_officer"
+    }
+   ],
+   "staff_anchors": [
+    {
+     "text": "JONATHAN FONTANOS",
+     "box": [
+      378.5,
+      1761.5,
+      544.2,
+      1788.1
+     ]
+    },
+    {
+     "text": "ROGERPLAOLAWE",
+     "box": [
+      212.8,
+      1763.4,
+      346.1,
+      1788.1
+     ]
+    },
+    {
+     "text": "FELNID. RIOTOC",
+     "box": [
+      572.8,
+      1759.6,
+      692.7,
+      1788.1
+     ]
+    }
+   ],
+   "marks": [
+    {
+     "box": [
+      600,
+      1728,
+      639,
+      1784
+     ],
+     "ink_px": 510,
+     "type": "staff_signature"
+    },
+    {
+     "box": [
+      373,
+      1733,
+      527,
+      1826
+     ],
+     "ink_px": 1447,
+     "type": "staff_signature"
+    },
+    {
+     "box": [
+      259,
+      1743,
+      303,
+      1770
+     ],
+     "ink_px": 312,
+     "type": "staff_signature"
+    }
+   ],
+   "names_kept": 6
+  }
+ ],
+ "status": "SAFE",
+ "problems": [],
+ "document_kind": "scanned",
+ "verify": {
+  "ok": true,
+  "problems": [],
+  "boxes": 22,
+  "pages": 2,
+  "fragment_probes": 389,
+  "outside_diff_max": 0.0
+ },
+ "redacted_boxes": {
+  "1": [
+   [
+    814,
+    1865,
+    1004,
+    1940
+   ],
+   [
+    615,
+    1885,
+    699,
+    1940
+   ],
+   [
+    1165,
+    1886,
+    1204,
+    1937
+   ]
+  ],
+  "2": [
+   [
+    327,
+    1438,
+    539,
+    1469
+   ],
+   [
+    327,
+    1528,
+    539,
+    1543
+   ],
+   [
+    779,
+    1599,
+    1086,
+    1647
+   ],
+   [
+    896,
+    1647,
+    916,
+    1648
+   ],
+   [
+    1069,
+    1647,
+    1086,
+    1683
+   ],
+   [
+    779,
+    1683,
+    857,
+    1696
+   ],
+   [
+    974,
+    1683,
+    1086,
+    1702
+   ],
+   [
+    779,
+    1696,
+    844,
+    1719
+   ],
+   [
+    880,
+    1702,
+    918,
+    1719
+   ],
+   [
+    955,
+    1702,
+    1086,
+    1719
+   ],
+   [
+    779,
+    1719,
+    1086,
+    1737
+   ],
+   [
+    779,
+    1224,
+    950,
+    1307
+   ],
+   [
+    779,
+    1339,
+    795,
+    1358
+   ],
+   [
+    595,
+    1723,
+    644,
+    1760
+   ],
+   [
+    595,
+    1786,
+    644,
+    1789
+   ],
+   [
+    368,
+    1728,
+    532,
+    1761
+   ],
+   [
+    368,
+    1761,
+    377,
+    1788
+   ],
+   [
+    368,
+    1788,
+    532,
+    1831
+   ],
+   [
+    254,
+    1738,
+    308,
+    1762
+   ]
+  ]
+ },
+ "output": "D:\\Thesis\\DEFENSE_DEMO\\CLI output\\run_20261205_200607\\redacted\\2025_016-2025_redacted.pdf",
+ "timings": {
+  "ingest_s": 0.164,
+  "ocr_s": 2.227,
+  "detect_s": 0.676,
+  "redact_s": 0.957,
+  "verify_s": 0.896,
+  "wall_s": 4.979
+ }
+}

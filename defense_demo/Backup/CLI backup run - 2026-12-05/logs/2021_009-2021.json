@@ -1,0 +1,354 @@
+{
+ "input": "D:\\Thesis\\DEFENSE_DEMO\\CLI input\\2021_009-2021.pdf",
+ "sub": "",
+ "file": "2021_009-2021.pdf",
+ "pages": [
+  {
+   "page": 1,
+   "width": 1275,
+   "height": 1950,
+   "method": "extracted",
+   "anchors": [],
+   "boxes": [],
+   "staff_anchors": [],
+   "marks": [
+    {
+     "box": [
+      867,
+      1798,
+      1062,
+      1939
+     ],
+     "ink_px": 1989,
+     "type": "margin_signature"
+    },
+    {
+     "box": [
+      678,
+      1850,
+      758,
+      1934
+     ],
+     "ink_px": 631,
+     "type": "margin_signature"
+    },
+    {
+     "box": [
+      1226,
+      1891,
+      1246,
+      1925
+     ],
+     "ink_px": 256,
+     "type": "margin_signature"
+    }
+   ],
+   "names_kept": 0
+  },
+  {
+   "page": 2,
+   "width": 1275,
+   "height": 1950,
+   "method": "extracted",
+   "anchors": [
+    {
+     "kind": "label",
+     "role": "CERTIFIED CORRECT",
+     "text": "CERTIFIED CORRECT:",
+     "box": [
+      711.8,
+      1306.3,
+      951.7,
+      1333.0
+     ]
+    },
+    {
+     "kind": "label",
+     "role": "Attested",
+     "text": "Attested:",
+     "box": [
+      214.7,
+      1512.0,
+      304.2,
+      1536.8
+     ]
+    },
+    {
+     "kind": "label",
+     "role": "APPROVED",
+     "text": "APPROVED:",
+     "box": [
+      709.9,
+      1605.3,
+      843.2,
+      1630.1
+     ]
+    },
+    {
+     "kind": "block",
+     "role": "presiding_officer",
+     "text": "FAUSTINO A. OLOWAN / City Vice-Mayor and",
+     "box": [
+      767.0,
+      1420.6,
+      1035.5,
+      1473.9
+     ]
+    },
+    {
+     "kind": "block",
+     "role": "secretary",
+     "text": "BRENX ER BETGWAYAN / Secfetafy tome Sbyggunian",
+     "box": [
+      289.0,
+      1553.9,
+      595.6,
+      1614.8
+     ]
+    },
+    {
+     "kind": "block",
+     "role": "mayor",
+     "text": "BENJAMIN B/MAGALONG / \u00c7ity Mayor",
+     "box": [
+      763.2,
+      1715.8,
+      1069.8,
+      1772.9
+     ]
+    }
+   ],
+   "boxes": [
+    {
+     "box": [
+      294,
+      1498,
+      524,
+      1635
+     ],
+     "ink_px": 6198,
+     "anchor_kind": "block",
+     "anchor_role": "secretary"
+    },
+    {
+     "box": [
+      746,
+      1673,
+      1113,
+      1812
+     ],
+     "ink_px": 5496,
+     "anchor_kind": "block",
+     "anchor_role": "mayor"
+    },
+    {
+     "box": [
+      784,
+      1345,
+      1016,
+      1487
+     ],
+     "ink_px": 3104,
+     "anchor_kind": "block",
+     "anchor_role": "presiding_officer"
+    }
+   ],
+   "staff_anchors": [
+    {
+     "text": "ROGERT SAOLAWI JONATHANACEONTANOS GRACETSALIO",
+     "box": [
+      214.7,
+      1847.2,
+      666.1,
+      1877.6
+     ]
+    }
+   ],
+   "marks": [
+    {
+     "box": [
+      577,
+      1810,
+      649,
+      1870
+     ],
+     "ink_px": 935,
+     "type": "staff_signature"
+    },
+    {
+     "box": [
+      384,
+      1826,
+      498,
+      1900
+     ],
+     "ink_px": 1185,
+     "type": "staff_signature"
+    },
+    {
+     "box": [
+      262,
+      1840,
+      297,
+      1868
+     ],
+     "ink_px": 353,
+     "type": "staff_signature"
+    }
+   ],
+   "names_kept": 6
+  }
+ ],
+ "status": "SAFE",
+ "problems": [],
+ "document_kind": "scanned",
+ "verify": {
+  "ok": true,
+  "problems": [],
+  "boxes": 21,
+  "pages": 2,
+  "fragment_probes": 395,
+  "outside_diff_max": 0.0
+ },
+ "redacted_boxes": {
+  "1": [
+   [
+    862,
+    1793,
+    1067,
+    1944
+   ],
+   [
+    673,
+    1845,
+    763,
+    1939
+   ],
+   [
+    1221,
+    1886,
+    1251,
+    1930
+   ]
+  ],
+  "2": [
+   [
+    289,
+    1493,
+    529,
+    1554
+   ],
+   [
+    381,
+    1554,
+    427,
+    1555
+   ],
+   [
+    289,
+    1586,
+    301,
+    1614
+   ],
+   [
+    289,
+    1614,
+    529,
+    1640
+   ],
+   [
+    741,
+    1668,
+    1118,
+    1715
+   ],
+   [
+    741,
+    1715,
+    762,
+    1749
+   ],
+   [
+    1071,
+    1715,
+    1118,
+    1749
+   ],
+   [
+    741,
+    1749,
+    846,
+    1774
+   ],
+   [
+    987,
+    1749,
+    1118,
+    1774
+   ],
+   [
+    741,
+    1774,
+    1118,
+    1817
+   ],
+   [
+    779,
+    1340,
+    1021,
+    1420
+   ],
+   [
+    779,
+    1448,
+    796,
+    1473
+   ],
+   [
+    1006,
+    1448,
+    1021,
+    1473
+   ],
+   [
+    779,
+    1473,
+    1021,
+    1492
+   ],
+   [
+    572,
+    1805,
+    654,
+    1850
+   ],
+   [
+    379,
+    1821,
+    503,
+    1850
+   ],
+   [
+    379,
+    1876,
+    503,
+    1905
+   ],
+   [
+    257,
+    1835,
+    302,
+    1850
+   ]
+  ]
+ },
+ "output": "D:\\Thesis\\DEFENSE_DEMO\\CLI output\\run_20261205_200607\\redacted\\2021_009-2021_redacted.pdf",
+ "timings": {
+  "ingest_s": 0.074,
+  "ocr_s": 2.883,
+  "detect_s": 0.299,
+  "redact_s": 0.255,
+  "verify_s": 0.236,
+  "wall_s": 3.846
+ }
+}

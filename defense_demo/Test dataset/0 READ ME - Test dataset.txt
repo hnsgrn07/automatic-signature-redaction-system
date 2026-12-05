@@ -1,0 +1,58 @@
+TEST DATASET - UNUSUAL BAGUIO ORDINANCES (signatures by people other than the usual three)
+=========================================================================================
+Not the sealed TEST SET of the study. These are portal ordinances 2020-2026 that are NOT in the
+399-document benchmark corpus and NOT in the demo set: the system has never seen them, and no rule
+was tuned on them. Found on 5 Dec 2026 by running the batch tool (commit a3d4550) over all 313 such
+ordinances (313/313 SAFE, 956 pages), then checking the listed page of every file below BY EYE.
+"_reference redacted outputs" holds the system's output for each file (same run).
+
+Usual signatories: CERTIFIED CORRECT = Vice-Mayor and Presiding Officer; Attested = Secretary to the
+Sanggunian; APPROVED = City Mayor. Times are on Geron's laptop GPU (RTX 2050).
+
+1 Other officials - finance committee
+  2021_067-2021  page 4  Local Finance Committee certification: City Budget Officer, City Accountant,
+                         City Assessor, City Treasurer, City Planning Officer (5 signatures on one page).
+                         Result: all 5 covered, names and titles kept.  8 pages, about 19 s.
+
+2 Acting or temporary officials (someone signs in place of the regular official)
+  2021_119-2021  page 2  Joel A. Alangsab, Acting City Vice-Mayor and Temporary Presiding Officer;
+                         Faustino A. Olowan, Acting City Mayor.  All covered.  2 pages, about 3 s.
+  2024_058-2024  page 3  Jose M. Molintas, Acting Vice-Mayor; Benny O. Bomogao, Acting City Mayor.
+                         All covered (strokes over the printed names stay, by design).  About 7 s.
+  2025_101-2025  page 2  Edison R. Bilog, Acting Vice-Mayor and Temporary Presiding Officer.
+                         All covered.  About 5 s.
+  2025_039-2025  page 2  Benny O. Bomogao, Acting Vice-Mayor and Temporary Presiding Officer.
+                         MOSTLY covered: a few steep strokes above the box, where they cross the
+                         "CERTIFIED CORRECT" label, stay visible. Say so if you show it.  About 4 s.
+
+3 Secretary certification - no label
+  2020_008-2020  page 1  Certification of posting signed by Atty. Brenner L. Bengwayan,
+                         "Secretary to the Sanggunian II", no CERTIFIED/Attested/APPROVED label:
+                         found through the printed name-and-title block. Covered.  About 6 s.
+
+4 Signature on an attached document
+  2020_160-2020  page 45 an Executive Order (IRR) attached inside the ordinance, signed by the
+                         City Mayor in the middle of the document. Covered.
+                         53 pages: about 8 MINUTES - do NOT run live; use the reference output.
+
+5 Unsigned slot
+  2021_106-2021  page 3  the APPROVED (City Mayor) slot is blank - nobody signed. The system
+                         correctly draws no box there; the other signatures are covered.  About 4 s.
+
+6 One-page ordinance
+  2021_033-2021  page 1  whole ordinance, all signatures and staff marks on one page. Covered.  About 2 s.
+
+7 KNOWN MISS - do not use live
+  2023_022-2023  page 5  Benny O. Bomogao signs CERTIFIED CORRECT as "Member and Temporary Presiding
+                         Officer". His signature is NOT redacted: the title "Member and Temporary
+                         Presiding Officer" is not in the system's list of official titles, and his
+                         strokes cut through the label. A real failure case for the failure analysis
+                         (a signatory with an unexpected title); the batch tool still says SAFE,
+                         because SAFE means "what was redacted cannot be recovered", not "every
+                         signature was found".
+
+SAY IT LIKE THIS
+  "These are ordinances the system has never seen, chosen because someone other than the usual three
+  signed. It handles finance officers, acting officials, a certification with no label and an unsigned
+  slot. We also found one miss - a Temporary Presiding Officer with a title the system does not know -
+  and we report it rather than hide it."

@@ -1,1 +1,2 @@
 data/** -text
+defense_demo/**/*.bat text eol=crlf

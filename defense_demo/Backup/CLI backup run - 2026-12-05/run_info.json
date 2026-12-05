@@ -1,0 +1,293 @@
+{
+ "started": "2026-12-05T20:06:08",
+ "input": "D:\\Thesis\\DEFENSE_DEMO\\CLI input",
+ "output": "D:\\Thesis\\DEFENSE_DEMO\\CLI output\\run_20261205_200607",
+ "documents": 3,
+ "device": "cuda",
+ "device_name": "NVIDIA GeForce RTX 2050",
+ "library_import_s": 6.965,
+ "model_load_s": 3.294,
+ "git": {
+  "commit": "a3d4550e7e90aa8f434ea9fa37b3854fd0089f76",
+  "branch": "main",
+  "tag": "",
+  "dirty": false
+ },
+ "python": "3.12.10",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "versions": {
+  "torch": "2.5.1+cu121",
+  "doctr": "v1.1.0",
+  "pymupdf": "2.1",
+  "opencv": "5.0.0",
+  "numpy": "2.5.4"
+ },
+ "marks": true,
+ "digital": "flatten",
+ "settings": {
+  "detect": {
+   "PAGE_WIDTH_IN": 8.5,
+   "INK_THRESHOLD": 150,
+   "INK_WEAK": 190,
+   "TEXT_HEIGHT_IN": 0.25,
+   "PRINT_WORD_CONF": 0.5,
+   "PRINT_INSIDE_SHARE": 0.85,
+   "MIN_COMPONENT_PX_IN2": 0.0004,
+   "CLUSTER_GAP_IN": 0.2,
+   "ROW_EXTEND_IN": 1.0,
+   "ROW_OVERLAP": 0.5,
+   "MIN_SIGNATURE_INK_IN2": 0.01,
+   "MIN_BOX_AREA_IN2": 0.25,
+   "LABEL_REGION": {
+    "x0": -0.6,
+    "x1": 3.3,
+    "y0": -0.4,
+    "y1": 2.0
+   },
+   "LABEL_EXPECT": {
+    "x0": 0.5,
+    "x1": 2.21,
+    "y0": 0.22,
+    "y1": 1.14
+   },
+   "BLOCK_REGION": {
+    "x0": -1.1,
+    "x1": 1.3,
+    "y0": -1.1,
+    "y1": 1.0
+   },
+   "BLOCK_EXPECT": {
+    "x0": 0.1,
+    "x1": -0.07,
+    "y0": -0.4,
+    "y1": 0.34
+   },
+   "DIST_SCALE_IN": 1.0,
+   "MERGE_OVERLAP": 0.5,
+   "SPLIT_SHARED": true,
+   "SPLIT_MIN_SHARE": 0.2,
+   "SPLIT_MIN_PIECE_H_IN": 0.4,
+   "SPLIT_SAME_ROW_GAP_IN": 0.4,
+   "BELOW_NAME_IN": 0.6,
+   "WRITTEN_MAX_WORDS": 4,
+   "WRITTEN_INSIDE": 0.5
+  },
+  "anchors": {
+   "PAGE_WIDTH_IN": 8.5,
+   "LABELS": {
+    "CERTIFIED CORRECT": [
+     "CERTIFIEDCORRECT",
+     3
+    ],
+    "Attested": [
+     "ATTESTED",
+     3
+    ],
+    "APPROVED": [
+     "APPROVED",
+     1
+    ]
+   },
+   "LABEL_EXTRA_LETTERS": 3,
+   "ROLES": [
+    [
+     "presiding_officer",
+     [
+      "VICEMAYOR",
+      "PRESIDINGOFFICER"
+     ]
+    ],
+    [
+     "secretary",
+     [
+      "SECRETARY",
+      "SANGGUNIAN"
+     ]
+    ],
+    [
+     "mayor",
+     [
+      "CITYMAYOR"
+     ]
+    ],
+    [
+     "other_official",
+     [
+      "TREASURER",
+      "ACCOUNTANT",
+      "ASSESSOR",
+      "BUDGETOFFICER",
+      "PLANNING",
+      "DEVELOPMENTOFFICER",
+      "CITYENGINEER",
+      "PUBLICSERVANT",
+      "OFFICERINCHARGE"
+     ]
+    ]
+   ],
+   "TITLE_MIN_SCORE": 80,
+   "TITLE_WORD_PAIRS": [
+    [
+     "presiding_officer",
+     [
+      "VICE",
+      "MAYOR"
+     ]
+    ],
+    [
+     "presiding_officer",
+     [
+      "PRESIDING",
+      "OFFICER"
+     ]
+    ],
+    [
+     "mayor",
+     [
+      "CITY",
+      "MAYOR"
+     ]
+    ],
+    [
+     "other_official",
+     [
+      "CITY",
+      "TREASURER"
+     ]
+    ],
+    [
+     "other_official",
+     [
+      "CITY",
+      "ACCOUNTANT"
+     ]
+    ],
+    [
+     "other_official",
+     [
+      "CITY",
+      "ASSESSOR"
+     ]
+    ],
+    [
+     "other_official",
+     [
+      "CITY",
+      "ENGINEER"
+     ]
+    ],
+    [
+     "other_official",
+     [
+      "BUDGET",
+      "OFFICER"
+     ]
+    ],
+    [
+     "other_official",
+     [
+      "PLANNING",
+      "OFFICER"
+     ]
+    ],
+    [
+     "other_official",
+     [
+      "DEVELOPMENT",
+      "OFFICER"
+     ]
+    ]
+   ],
+   "TITLE_MAX_WORDS": 7,
+   "NAME_MIN_WORDS": 2,
+   "NAME_MIN_UPPER": 0.75,
+   "NAME_MIN_LETTERS": 6,
+   "NAME_MAX_WORDS": 6,
+   "NAME_TITLE_GAP_IN": 0.35,
+   "NAME_TITLE_OVERLAP_IN": 0.15,
+   "ROW_JOIN_GAP_IN": 1.5,
+   "NAME_TITLE_X_OVERLAP": 0.3
+  },
+  "marks": {
+   "LINE_LEN_IN": 0.6,
+   "STUB_LEN_IN": 0.15,
+   "WORD_CONF": 0.5,
+   "WORD_MIN_ALNUM": 2,
+   "WORD_ANYCONF_ALNUM": 3,
+   "WORD_ANYCONF_CAPS": 0.8,
+   "LETTER_H_IN": 0.22,
+   "PRINT_INSIDE": 0.85,
+   "GAP_IN": 0.06,
+   "BIG_BOX_IN2": 0.06,
+   "BIG_H_IN": 0.2,
+   "BIG_OVERLAP": 0.25,
+   "MIN_INK_IN2": 0.0015,
+   "MIN_BOX_IN2": 0.008,
+   "FULL_PAD_IN": 0.05,
+   "STAFF_MIN_LETTERS": 8,
+   "STAFF_MAX_LETTERS": 60,
+   "STAFF_MIN_CAPS": 0.8,
+   "STAFF_MAX_X0": 0.4,
+   "STAFF_MIN_Y0": 0.4,
+   "STAFF_MAX_WORDS": 10,
+   "STAFF_MAX_H_IN": 0.26,
+   "STAFF_FRAG_MIN_LETTERS": 4,
+   "STAFF_FRAG_GAP_IN": 0.9,
+   "STAFF_FRAG_X_IN": 0.3,
+   "STAFF_ROW_GAP_IN": 1.5,
+   "STAFF_UP_IN": 0.6,
+   "STAFF_DOWN_IN": 0.3,
+   "STAFF_LEFT_IN": 0.5,
+   "STAFF_RIGHT_IN": 0.3,
+   "STAFF_MIN_AREA_IN2": 0.02,
+   "STAFF_MIN_H_IN": 0.1,
+   "MARGIN_Y": 0.9,
+   "MARGIN_MIN_AREA_IN2": 0.02,
+   "MARGIN_MIN_H_IN": 0.15,
+   "MARGIN_MIN_W_IN": 0.08,
+   "MARGIN_LINE_W_IN": 0.15,
+   "MARGIN_LINE_ASPECT": 5,
+   "REF_ZONE_X": 0.3,
+   "REF_ZONE_DOWN_IN": 2.0,
+   "CORNER_X": 0.85,
+   "CORNER_Y": 0.85,
+   "STAFF_SPLIT": true
+  },
+  "digital": {
+   "PAD_IN": 0.03,
+   "BLACK_MAX": 8,
+   "INSIDE_BLACK_MIN": 0.999,
+   "OUTSIDE_DIFF_MAX": 6.0,
+   "PAGE_WIDTH_IN": 8.5,
+   "KEEP_OUTSIDE_DIFF_MAX": 3.0
+  },
+  "redact": {
+   "PAD_IN": 0.03,
+   "BLACK_MAX": 8,
+   "INSIDE_BLACK_MIN": 0.999,
+   "OUTSIDE_DIFF_MAX": 6.0,
+   "PAGE_WIDTH_IN": 8.5
+  },
+  "names": {
+   "KEEP_NAMES": true,
+   "NAME_PAD_IN": 0.01,
+   "NAME_MIN_LETTERS": 1,
+   "KEEP_TITLES": true,
+   "TITLE_EXTRA_LINES": 2,
+   "TITLE_GAP_IN": 0.35,
+   "NAME_FALLBACK": true,
+   "FALLBACK_TITLE_MAX_WORDS": 5,
+   "FALLBACK_OVERLAP_IN": 0.15,
+   "TITLE_MIRROR": true,
+   "CAPS_LINES": true,
+   "CAPS_MIN_LETTERS": 8,
+   "CAPS_MIN_SHARE": 0.8,
+   "CAPS_MAX_WORDS": 10,
+   "CAPS_WORD_LETTERS": 3
+  }
+ },
+ "finished": "2026-12-05T20:06:36",
+ "run_total_s": 27.752,
+ "safe": 3,
+ "needs_review": 0
+}

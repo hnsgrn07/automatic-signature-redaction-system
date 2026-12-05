@@ -1,0 +1,46 @@
+SIGNATURE REDACTION - DEFENSE DEMO PACKAGE FOR THE TEAM
+=======================================================
+Backup copy in the GitHub repository, branch "defense-demo", folder defense_demo.
+Get it: github.com/hnsgrn07/automatic-signature-redaction-system -> branch defense-demo ->
+Code -> Download ZIP (or: git fetch origin && git checkout defense-demo). Paths with spaces are fine.
+Not in the repository: the installer (too big for GitHub; it is on Google Drive) and one synthetic
+rehearsal file that imitates another LGU's ordinance (5_other_lgu_ordinance.pdf).
+Code: V2 = commit a3d4550 (printed names kept, current), V1 = commit 7bd5b5b (whole box, backup).
+On the day the demo runs on GERON'S laptop (GPU). This copy lets you rehearse and is a backup.
+
+LAUNCHERS (double-click)
+  1 Web demo V2 - names kept - MAIN.bat     live web demo, http://127.0.0.1:8765
+  2 Web demo V1 - whole box - BACKUP.bat    same page, whole signature area incl. printed name blacked out
+  3 CLI batch tool.bat                      batch tool on "CLI input"; drag a PDF or folder onto it for another file
+  4 Open CLI source in VS Code.bat          code at redact_cli.py line 141; also sets up Run and Debug (F5)
+  Run one at a time. Options: drag-and-drop on 3; --cpu / --port 8766 from a command window on 1 and 2.
+
+WHAT THEY NEED ON YOUR LAPTOP
+  The launchers look for the pipeline Python environment in this order:
+    SR_PYTHON (if you set it) -> D:\doctr-env (Geron) -> C:\Users\Angelo\Thesis\iter2-env (Ben)
+    -> %USERPROFILE%\Thesis\iter2-env
+  Geron and Ben: they work as they are. DocTR model folder: D:\doctr-cache or ...\Thesis\doctr-cache.
+  Ferrer (no environment): the launchers say so. For the web demo, install
+    SignatureRedaction_Setup_2026-12-01.exe (shared next to this zip, see HOW_TO_TEST.txt) instead;
+    it is the same V2 code and runs on the CPU (about 8 s per page).
+  Without a GPU any launcher still works with --cpu, only slower.
+
+FOLDERS
+  Demo PDFs\            14 never-seen portal ordinances for the web demo (2024_032 set apart: known miss)
+  CLI input\            the 3 rehearsed PDFs: 2021_009, 2022_082, 2025_016 (expected 3/3 SAFE, 9 + 14 + 9 boxes)
+  CLI output\           CLI runs land here
+  Panel file\           put a panelist's PDF here for Run and Debug configuration 2 in VS Code
+  Out of scope tests\   synthetic files to show CHECK BY EYE / refusal
+  Test dataset\         unusual never-seen ordinances (NOT the sealed test set) + 1 KNOWN MISS; read its read-me
+  Backup\               a finished CLI run to show if a live run fails
+  Links\                pre-defense reviewer, GitHub
+  _system\              code of both versions, environment finder, sealed-test check, working folder.
+                        Do not edit. The web demo keeps its runs in _system\work\demo\runs.
+
+SAFETY
+  The web demo and the CLI launcher refuse sealed TEST documents (SHA-256 against sample.csv).
+  Typing redact_cli.py by hand has no such check: never point it at corpus\test.
+
+NEVER USE LIVE
+  2024_032 (known miss), Test dataset\7 KNOWN MISS, 2020_160 (8 minutes), dev or test-set documents.
+  Do not say "100% accurate" - say "on these documents / on the development set".

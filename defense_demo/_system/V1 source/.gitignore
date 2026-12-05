@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+*.log
+*.pdf
+*.png
+*.zip
+*.sqlite3
+# Sealed test ground truth and raw test annotations must never be committed
+*ground_truth_test*
+full_geron_test*
+*_test.json
+# v1.1 (staff + margin): sealed test ground truth and raw test export
+*ground_truth_v11_test.json
+*ground_truth_v11_test.csv
+staff_geron_test*
+# raw v1.1 Label Studio exports contain annotator e-mail addresses (hashes are in the reports)
+staff_*_dev.json
+staff_pilot_*.json
+!staff_pilot_ground_truth_coco.json
+# offline app build (packaging/): environment, inputs and outputs, ~1-3 GB
+packaging/venv/
+packaging/stage/
+packaging/build/
+packaging/dist/

@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signature Redaction Demo</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1f22; --muted: #5d6168; --line: #dcd9d1;
+    --ok: #1f7a3a; --ok-bg: #e5f3e8; --bad: #b3261e; --bad-bg: #fbe7e5; --accent: #1f5fa8; --anchor: #c87814;
+    --full: #28aa28; --staff: #963caa; --margin: #1e6ec8; --staffname: #be6e96;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  header { padding: 22px 32px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  .wrap { display: grid; grid-template-columns: 300px 1fr; gap: 24px; padding: 24px 32px 60px; max-width: 1600px; margin: 0 auto; }
+  aside .card, main .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  aside h2, main h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; }
+  .doc { display: flex; justify-content: space-between; width: 100%; text-align: left; padding: 9px 12px; margin: 0 0 6px;
+         border: 1px solid var(--line); border-radius: 7px; background: #fff; font: inherit; cursor: pointer; }
+  .doc:hover { border-color: var(--accent); }
+  .doc.active { border-color: var(--accent); background: #eaf1fa; }
+  .doc span { color: var(--muted); font-size: 14px; }
+  #drop { margin-top: 14px; border: 2px dashed var(--line); border-radius: 10px; padding: 22px 12px; text-align: center;
+          color: var(--muted); cursor: pointer; }
+  #drop.over { border-color: var(--accent); color: var(--accent); }
+  #drop.chosen { border-style: solid; border-color: var(--accent); background: #f3f7fc; color: var(--ink); cursor: default; text-align: left; padding: 12px 14px; }
+  #drop .fname { display: block; font-weight: 600; overflow-wrap: anywhere; }
+  #drop .fmeta { display: block; color: var(--muted); font-size: 13px; }
+  #drop .clear { margin-top: 8px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff;
+                 font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
+  #drop .clear:hover { border-color: var(--bad); color: var(--bad); }
+  #drop .clear:disabled { opacity: .5; cursor: not-allowed; }
+  .redact { display: block; width: 100%; margin-top: 16px; padding: 11px; border: 0; border-radius: 8px; background: var(--accent);
+            color: #fff; font: inherit; font-weight: 650; font-size: 17px; cursor: pointer; }
+  .redact:hover:not(:disabled) { filter: brightness(1.1); }
+  .redact:disabled { background: #b9c3cf; cursor: not-allowed; }
+  .device { margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .opt { margin-top: 16px; font-size: 14px; }
+  .opt b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 6px; }
+  .opt label { display: block; padding: 3px 0; cursor: pointer; }
+  .opt small { display: block; color: var(--muted); margin: 0 0 4px 22px; line-height: 1.35; }
+  main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .intro { color: var(--muted); font-size: 19px; padding: 40px 10px; text-align: center; }
+  #log { font: 15px/1.6 Consolas, "Cascadia Mono", monospace; margin: 0; padding: 0; list-style: none; }
+  #log li { padding: 2px 0; animation: in .25s ease-out; }
+  #log li b { display: inline-block; width: 58px; color: var(--muted); font-weight: 400; }
+  @keyframes in { from { opacity: 0; transform: translateY(4px); } }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 14px; font-weight: 600; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.bad { background: var(--bad-bg); color: var(--bad); }
+  .badge.info { background: #eaf1fa; color: var(--accent); }
+  .badge.warn { background: #fdf1dc; color: #8a5300; }
+  .badge.muted { background: #efeee9; color: var(--muted); font-weight: 500; }
+  .notice { border-left: 5px solid #d08a1c; background: #fffaf0; }
+  .notice.bad { border-left-color: var(--bad); background: #fff6f5; }
+  .notice h2 { color: #8a5300; } .notice.bad h2 { color: var(--bad); }
+  .notice p { margin: 0 0 8px; } .notice p:last-child { margin: 0; }
+  .title { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 6px; }
+  .title strong { font-size: 21px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .stat div { font-size: 26px; font-weight: 650; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  .stat.full div { color: var(--full); } .stat.staff div { color: var(--staff); } .stat.margin div { color: var(--margin); }
+  .counts { font-size: 15px; color: var(--muted); margin: -4px 0 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pair figure, .proof figure { margin: 0; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 6px; display: block; background: #fff; }
+  figcaption { font-size: 15px; color: var(--muted); margin-top: 6px; }
+  .legend { font-size: 15px; color: var(--muted); margin: 0 0 10px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border: 3px solid; border-radius: 2px; vertical-align: -2px; margin: 0 4px 0 12px; }
+  .proof { display: grid; grid-template-columns: repeat(var(--cols, 4), 1fr); gap: 14px; align-items: start; padding: 14px 0; border-top: 1px solid var(--line); }
+  .proof:first-of-type { border-top: 0; }
+  .proof h3 { font-size: 14px; margin: 0 0 6px; line-height: 1.3; min-height: 2.6em; }
+  .proof .verdict { font-weight: 650; margin-top: 6px; font-size: 14px; line-height: 1.35; }
+  .verdict.bad { color: var(--bad); } .verdict.ok { color: var(--ok); }
+  .checks { margin: 0; padding-left: 20px; }
+  .downloads a { margin-right: 18px; color: var(--accent); }
+  .error { color: var(--bad); font-weight: 600; }
+  .hist { display: block; width: 100%; text-align: left; padding: 8px 10px; margin: 0 0 6px; border: 1px solid var(--line);
+          border-radius: 7px; background: #fff; font: inherit; font-size: 15px; cursor: pointer; }
+  .hist:hover { border-color: var(--accent); }
+  .hist.active { border-color: var(--accent); background: #eaf1fa; }
+  .hist .n { display: block; font-weight: 600; overflow-wrap: anywhere; }
+  .hist .m { display: block; color: var(--muted); font-size: 13px; }
+  .hist .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--muted); }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); } .dot.warn { background: #d08a1c; } .dot.run { background: var(--accent); }
+  .hist-empty { color: var(--muted); font-size: 14px; margin: 0; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .pair, .proof { grid-template-columns: 1fr 1fr !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Automatic Signature Redaction</h1>
+  <p>Scanned Baguio City ordinances &rarr; DocTR anchors &rarr; OpenCV detection (full, staff and margin signatures) &rarr; permanent pixel redaction &rarr; verification</p>
+</header>
+<div class="wrap">
+  <aside>
+    <div class="card">
+      <h2>Redact a PDF</h2>
+      <div id="drop" style="margin-top:0">Drop a PDF here<br><small>or click to choose</small></div>
+      <input id="file" type="file" accept="application/pdf" hidden>
+      <div class="opt"><b>Digital (typed) PDFs</b>
+        <label><input type="radio" name="digital" value="flatten" checked> Flatten to images</label>
+        <small>Safest: nothing but page images is kept. Text is no longer selectable.</small>
+        <label><input type="radio" name="digital" value="keep_text"> Keep text selectable</label>
+        <small>Removes only what is under each box; verified less strictly.</small></div>
+      <button id="redact" class="redact" disabled>Redact</button>
+      <div class="device" id="device"></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>This session</h2>
+      <div id="history"><p class="hist-empty">No documents yet.</p></div>
+    </div>
+  </aside>
+  <main id="main">
+    <div class="card intro">Choose a document on the left to run the pipeline live.</div>
+  </main>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let poll = null;
+const digitalMode = () => (document.querySelector('input[name="digital"]:checked') || {}).value || 'flatten';
+try { const m = localStorage.getItem('digitalMode'); if (m) { const el = document.querySelector(`input[name="digital"][value="${m}"]`); if (el) el.checked = true; } } catch (e) {}
+document.querySelectorAll('input[name="digital"]').forEach(el => el.onchange = () => { try { localStorage.setItem('digitalMode', digitalMode()); } catch (e) {} });
+
+fetch('/api/docs').then(r => r.json()).then(d => {
+  $('#device').textContent = `OCR on ${d.device.toUpperCase()} (${d.device_name}), model loaded`;
+});
+
+// session history: every document run since the app was started (kept by the server until it is closed)
+let currentJob = null;
+function loadHistory() {
+  fetch('/api/jobs').then(r => r.json()).then(d => {
+    if (!d.jobs.length) { $('#history').innerHTML = '<p class="hist-empty">No documents yet.</p>'; return; }
+    $('#history').innerHTML = d.jobs.map(j => {
+      const bt = j.by_type || {};
+      const [cls, label] = j.state === 'error' ? ['bad', 'error']
+        : j.state !== 'done' ? ['run', j.state === 'queued' ? 'waiting' : 'running']
+        : !j.ok ? ['bad', 'NOT SAFE']
+        : (j.warnings || []).includes('no_full_signature') ? ['warn', 'check by eye']
+        : ['ok', 'safe'];
+      const sigs = j.state === 'done' && bt.full != null
+        ? ` &middot; ${bt.full} full${bt.staff ? `, ${bt.staff} staff` : ''}${bt.margin ? `, ${bt.margin} margin` : ''}` : '';
+      return `<button class="hist${j.id === currentJob ? ' active' : ''}" data-id="${esc(j.id)}">
+        <span class="n">${esc(j.name.replace(/\.pdf$/i, ''))}</span>
+        <span class="m"><i class="dot ${cls}"></i>${esc(j.started)} &middot; ${label}${sigs}</span></button>`;
+    }).join('');
+    document.querySelectorAll('.hist').forEach(b => b.onclick = () => showJob(b.dataset.id));
+  });
+}
+function showJob(id) {
+  clearInterval(poll);
+  currentJob = id;
+  loadHistory();
+  fetch('/api/job/' + id).then(r => r.json()).then(s => {
+    $('#main').innerHTML = `<div class="card"><div class="title"><strong>${esc(s.name)}</strong><span class="badge info" id="state">${esc(s.state)}</span></div>
+      <ul id="log">${s.log.map(l => `<li><b>${l.t.toFixed(1)}s</b>${esc(l.msg)}</li>`).join('')}</ul></div>`;
+    if (s.state === 'done') render(s);
+    else if (s.state === 'error') $('#state').className = 'badge bad';
+    else follow(id, s.log.length);
+  });
+}
+loadHistory();
+
+// choose a file (drop or click) -> it is shown in the drop area, which then takes no other file;
+// pick the digital-PDF option -> press Redact. "Remove" clears the file so another one can be chosen.
+const drop = $('#drop');
+const DROP_EMPTY = drop.innerHTML;
+let chosen = null, busy = false;
+const kb = n => n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
+function showChosen() {
+  if (!chosen) { drop.className = ''; drop.innerHTML = DROP_EMPTY; }
+  else {
+    drop.className = 'chosen';
+    drop.innerHTML = `<span class="fname">${esc(chosen.name)}</span><span class="fmeta">PDF &middot; ${kb(chosen.size)}</span>
+      <button class="clear" id="clear"${busy ? ' disabled' : ''}>Remove</button>`;
+    $('#clear').onclick = e => { e.stopPropagation(); if (!busy) { chosen = null; $('#file').value = ''; showChosen(); } };
+  }
+  $('#redact').disabled = !chosen || busy;
+  $('#redact').textContent = busy ? 'Redacting…' : 'Redact';
+}
+function choose(f) {
+  if (chosen || !f) return;                       // one file at a time: Remove it first
+  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { alert('Please choose a PDF file.'); return; }
+  chosen = f; showChosen();
+}
+function setBusy(b) { busy = b; showChosen(); }
+drop.onclick = () => { if (!chosen) $('#file').click(); };
+$('#file').onchange = e => choose(e.target.files[0]);
+drop.ondragover = e => { e.preventDefault(); if (chosen) { e.dataTransfer.dropEffect = 'none'; return; } drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); choose(e.dataTransfer.files[0]); };
+// a PDF dropped anywhere else must not make the browser open it and leave the app
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+$('#redact').onclick = () => { if (chosen && !busy) upload(chosen); };
+function upload(f) {
+  setBusy(true);
+  start(fetch('/api/upload?digital=' + digitalMode(), {method: 'POST', headers: {'X-Filename': encodeURIComponent(f.name)}, body: f}), f.name);
+}
+
+function start(req, name) {
+  clearInterval(poll);
+  $('#main').innerHTML = `<div class="card"><div class="title"><strong>${esc(name)}</strong><span class="badge info" id="state">starting</span></div><ul id="log"></ul></div>`;
+  req.then(r => r.json().then(j => ({ok: r.ok, j}))).then(({ok, j}) => {
+    if (!ok) { setBusy(false); $('#log').innerHTML = `<li class="error">${esc(j.error)}</li>`; $('#state').textContent = 'refused'; $('#state').className = 'badge bad'; return; }
+    currentJob = j.job;
+    loadHistory();
+    follow(j.job, 0);
+    // independent of what is on screen (another history entry may be opened): free the Redact button when this run ends
+    const watch = setInterval(() => fetch('/api/job/' + j.job).then(r => r.json()).then(s => {
+      if (s.state === 'done' || s.state === 'error') { clearInterval(watch); setBusy(false); loadHistory(); }
+    }), 1000);
+  });
+}
+
+function follow(id, shown) {
+  clearInterval(poll);
+  poll = setInterval(() => fetch('/api/job/' + id).then(r => r.json()).then(s => {
+    if (s.state === 'done' || s.state === 'error') setBusy(false);
+    if (currentJob !== id) { clearInterval(poll); return; }
+    for (; shown < s.log.length; shown++) {
+      const l = s.log[shown];
+      $('#log').insertAdjacentHTML('beforeend', `<li><b>${l.t.toFixed(1)}s</b>${esc(l.msg)}</li>`);
+    }
+    $('#state').textContent = s.state === 'running' ? 'running' : s.state;
+    if (s.state === 'done') { clearInterval(poll); render(s); loadHistory(); }
+    if (s.state === 'error') { clearInterval(poll); $('#state').className = 'badge bad'; loadHistory(); }
+  }), 250);
+}
+
+function render(s) {
+  const r = s.result, f = n => `/files/${s.id}/${n}`;
+  const two = !!r.marks;      // marks on: two usual-method variants (signature pages only / same boxes)
+  const warn = r.warnings || [], notScanned = r.scope === 'not_scanned', isDigital = r.scope === 'digital';
+  const keep = r.digital_mode === 'keep_text';
+  const status = notScanned ? '<span class="badge bad">NOT REDACTED &mdash; not a scanned document</span>'
+    : !r.ok ? '<span class="badge bad">NOT SAFE &mdash; needs review</span>'
+    : isDigital && warn.includes('no_full_signature') ? '<span class="badge warn">CHECK BY EYE &mdash; no signature found</span>'
+      + `<span class="badge muted">digital PDF, ${keep ? 'text kept' : 'flattened'}</span>`
+    : isDigital ? `<span class="badge ok">SAFE &mdash; digital PDF, ${keep ? 'text kept' : 'flattened'}</span>`
+    : warn.includes('no_full_signature') ? '<span class="badge warn">CHECK BY EYE &mdash; no signature found</span>'
+      + '<span class="badge muted">file verification passed</span>'
+    : '<span class="badge ok">SAFE &mdash; verification passed</span>';
+  $('#state').outerHTML = `<span class="badge info">${esc(r.provenance)}</span>` + status;
+  const t = r.timings;
+  const card = document.querySelector('#main .card');
+  const bt = r.by_type || {full: r.signatures, staff: 0, margin: 0};
+  const markTiles = r.marks ? `
+    <div class="stat staff"><div>${bt.staff}</div><span>staff signatures</span></div>
+    <div class="stat margin"><div>${bt.margin}</div><span>margin signatures</span></div>` : '';
+  card.insertAdjacentHTML('beforeend', `<div class="stats">
+    <div class="stat full"><div>${bt.full}</div><span>full signatures</span></div>${markTiles}
+    <div class="stat"><div>${r.pages}</div><span>pages</span></div>
+    <div class="stat"><div>${r.pipeline_s.toFixed(1)} s</div><span>total pipeline time</span></div>
+    <div class="stat"><div>${t.ocr.toFixed(1)} s</div><span>OCR (GPU)</span></div>
+    <div class="stat"><div>${(t.detect + t.ingest).toFixed(1)} s</div><span>ingest + detection</span></div>
+    <div class="stat"><div>${(t.redact + t.verify).toFixed(1)} s</div><span>redact + verify</span></div></div>`);
+
+  let html = '';
+  if (isDigital) {
+    const notes = (r.verify || {}).notices || [];
+    html += `<div class="card notice" style="border-left-color:var(--accent);background:#f3f7fc"><h2 style="color:var(--accent)">Digital PDF &mdash; ${keep ? 'text kept selectable' : 'flattened to images'}</h2>
+      <p>Page(s) ${r.not_scan.join(', ')} ${r.not_scan.length > 1 ? 'are' : 'is'} digital (typed or exported${(r.text_pages || []).length ? ', with a text layer' : ''}),
+      not a scan. Each page was rendered to an image and searched exactly like a scan.</p>
+      ${keep ? `<p>Under every box the image pixels, the vector strokes and the text were removed with PyMuPDF and a black box drawn;
+      annotations and form / signature fields on a box were deleted; metadata and attachments removed. The rest of the text stays
+      selectable (${r.out_text_chars} characters). A PDF can hide content in many places, so this mode is verified less strictly than
+      flattening &mdash; but the file is still searched for any surviving copy of an original image under a box.</p>`
+      : `<p>The output was rebuilt from page images only: the boxes are black in the pixels, and nothing else was carried over &mdash;
+      no text layer, vector graphics, annotations, signature fields, links, attachments or metadata &mdash; so no hidden copy of a signature
+      can survive. Text in the output is no longer selectable.</p>`}
+      ${notes.length ? `<p><b>Notice:</b> ${notes.map(esc).join('; ')}.</p>` : ''}</div>`;
+  }
+  if (notScanned) {
+    html += `<div class="card notice bad"><h2>Outside the scope of this system</h2>
+      <p>Page(s) ${r.not_scan.join(', ')} ${r.not_scan.length > 1 ? 'are' : 'is'} not a single scanned image &mdash; this is a digital
+      (typed or exported) PDF${(r.text_pages || []).length ? ' with a text layer' : ''}.</p>
+      <p>The system redacts <b>scanned</b> Baguio City ordinances by overwriting the pixels of the scan. A digital PDF has no scan to
+      overwrite, and its text and drawings would need a different method, so <b>nothing was redacted</b> and no output file was made.
+      This is the intended, fail-safe behaviour: the batch tool sends such files to <code>needs_review</code>.</p></div>`;
+  } else if (warn.length) {
+    html += `<div class="card notice"><h2>Check this document by eye</h2>
+      ${warn.includes('no_anchors') ? `<p>No ordinance signposts were found on any page: no <i>CERTIFIED CORRECT / Attested / APPROVED</i>
+      label and no printed name with an official title under it. The system finds signatures through these signposts, which every
+      Baguio City ordinance has. This document looks different, so signatures on it may be missed.</p>` : ''}
+      ${warn.includes('no_full_signature') ? `<p><b>No full signature was found.</b> &ldquo;File verification passed&rdquo; only means that
+      whatever was redacted cannot be recovered &mdash; it does not mean the document has no signature. The scope of this study is scanned
+      Baguio City ordinances, 2020&ndash;2026.</p>` : ''}</div>`;
+  }
+  for (const v of r.views) {
+    const c = v.counts || {};
+    const parts = [[c.full, 'full'], [c.staff, 'staff'], [c.margin, 'margin']].filter(x => x[0]).map(x => `${x[0]} ${x[1]}`);
+    html += `<div class="card"><h2>Page ${v.page}: what the system found</h2>
+      <p class="counts">${parts.length ? (notScanned ? 'Found (not redacted): ' : 'Redacted on this page: ') + parts.join(', ')
+        : 'Nothing found on this page'}</p>
+      <p class="legend"><i style="border-color:var(--anchor)"></i>anchor (label or name/title)
+      ${r.marks ? '<i style="border-color:var(--staffname)"></i>staff name' : ''}
+      <i style="border-color:var(--full)"></i>full signature
+      ${r.marks ? '<i style="border-color:var(--staff)"></i>staff signature <i style="border-color:var(--margin)"></i>margin signature' : ''}</p>
+      <div class="pair">
+        <figure><img src="${f(v.found)}"><figcaption>Before, with anchors and detected signatures</figcaption></figure>
+        ${v.after ? `<figure><img src="${f(v.after)}"><figcaption>After: the image stored in the redacted PDF</figcaption></figure>`
+          : '<figure><figcaption>Not redacted (see above)</figcaption></figure>'}
+      </div></div>`;
+  }
+  if (r.recoverable && (r.recoverable.total || (r.recoverable_marks || {}).total)) {
+    const rc = r.recoverable, rm = r.recoverable_marks || {total: 0};
+    const verdict = (rec, hidden) => `<div class="verdict ${rec ? 'bad' : 'ok'}">${rec
+      ? 'Recoverable' + (hidden ? ': hidden copy of the original scan' : '')
+      : 'Not recoverable'}</div>`;
+    const markLine = rm.total ? ` Staff and margin signatures (all ${rm.total} boxes tested, crops not shown):
+      usual method on the same boxes <b>${rm.naive}/${rm.total}</b>, this system <b>${rm.ours}/${rm.total}</b>.` : '';
+    html += two ? `<div class="card"><h2>Is the signature really gone?</h2>
+      <p class="legend">Every image stored inside each saved PDF is extracted (what any free tool such as <code>pdfimages</code> does),
+      and the one closest to the original is compared. The usual PyMuPDF method is run twice:
+      <b>(a) on the signature pages only</b> (${r.sig_pages} of ${r.pages} page(s)), the way signatures are usually redacted by hand, and
+      <b>(b) on exactly the same boxes as this system</b> (${Object.keys(r.boxes || {}).length} page(s)).
+      ${r.sig_pages >= r.pages
+        ? `<b>On this document (a) and (b) give the same result:</b> every one of its ${r.pages} page(s) has a full signature, so (a)
+      redacted every page too, and no page was left unredacted to keep a hidden copy of the original scan. The usual method's leak needs
+      such a page &mdash; on a multi-page ordinance, (a) leaves the pages without signatures unredacted, and they still point to the original
+      scans, so the signature can be recovered from the file. Try a document with more pages to see it.`
+        : `Its leak needs a page left unredacted: those pages still point to the original scans of the redacted pages, so (a) can leak
+      and (b) does not.`}
+      This system is safe either way, and proves it with the checks below.</p>
+      <p class="legend">Full signatures recoverable from the file: usual method (a) <b>${rc.naive_sig}/${rc.total}</b>,
+      (b) <b>${rc.naive}/${rc.total}</b>, this system <b>${rc.ours}/${rc.total}</b>.${markLine}</p>
+      <p class="legend"><b>(a)</b> usual PyMuPDF redaction, signature pages only &nbsp;&middot;&nbsp; <b>(b)</b> usual PyMuPDF
+      redaction, same boxes as this system &nbsp;&middot;&nbsp; <i style="border:0;width:auto;margin:0"></i>&ldquo;Inside the file&rdquo; =
+      the stored image closest to the original, found by extracting every image in the saved PDF</p>`
+      : `<div class="card"><h2>Is the signature really gone?</h2>
+      <p class="legend">Same boxes, two methods. Every image stored inside each saved PDF is extracted (what any free tool such as
+      <code>pdfimages</code> does), and the one closest to the original is compared.
+      Full signatures recoverable from the file: usual method <b>${rc.naive}/${rc.total}</b>, this system <b>${rc.ours}/${rc.total}</b>.</p>`;
+    for (const p of r.proof) {
+      const ours = `<figure><h3>This system: inside the file</h3><img src="${f(p.ours)}">
+          <div class="verdict ${p.ours_recoverable ? 'bad' : 'ok'}">${p.ours_recoverable ? 'Recoverable'
+            : 'Not recoverable: pixels destroyed, no other copy'}</div></figure>`;
+      html += two ? `<div class="proof" style="--cols:5">
+        <figure><h3>Original &middot; p${p.page} #${p.sig}</h3><img src="${f(p.orig)}"></figure>
+        <figure><h3>(a) On screen</h3><img src="${f(p.screen)}"><figcaption>Looks redacted</figcaption></figure>
+        <figure><h3>(a) Inside the file</h3><img src="${f(p.sigonly)}">${verdict(p.sig_recoverable, p.sig_hidden)}</figure>
+        <figure><h3>(b) Inside the file</h3><img src="${f(p.naive)}">${verdict(p.naive_recoverable, p.naive_hidden)}</figure>
+        ${ours}
+      </div>` : `<div class="proof">
+        <figure><h3>Original &middot; p${p.page} #${p.sig}</h3><img src="${f(p.orig)}"></figure>
+        <figure><h3>Usual method: on screen</h3><img src="${f(p.screen)}"><figcaption>Looks redacted</figcaption></figure>
+        <figure><h3>Usual method: inside the file</h3><img src="${f(p.naive)}">${verdict(p.naive_recoverable, p.naive_hidden)}</figure>
+        ${ours}
+      </div>`;
+    }
+    html += '</div>';
+  }
+  const vs = r.verify || {};
+  if (isDigital) {
+    html += `<div class="card"><h2>Automatic verification of the output file</h2><ul class="checks">
+      ${keep ? `<li>Every box is solid black on the rendered page (${vs.boxes ?? 0} box(es))</li>
+        <li>Everything outside the boxes looks unchanged (max mean grey difference ${(vs.outside_diff_max ?? 0).toFixed(2)})</li>
+        <li>No character that was inside a box survived; no annotation or form field left on a box</li>
+        <li>No copy of an original image that lay under a box anywhere in the file (${vs.fragment_probes ?? 0} fragments searched)</li>`
+      : `<li>Every page is exactly one full-page image; no text layer, annotations, fields or links</li>
+        <li>Every box is solid black in the stored pixels (${vs.boxes ?? 0} box(es)); outside the boxes the pixels are identical</li>
+        <li>No original image that lay under a box survives in the file (${vs.fragment_probes ?? 0} fragments searched)</li>`}
+      <li>No metadata or attachments; single file revision; same page count and page sizes</li>
+      ${r.problems.length ? `<li class="error">${r.problems.map(esc).join('<br>')}</li>` : ''}</ul>
+      <p class="downloads" style="margin-top:12px">
+      <a href="${f(r.downloads.original)}" target="_blank">Original PDF (${r.sizes_kb.original} KB)</a>
+      <a href="${f(r.downloads.redacted)}" target="_blank">Redacted PDF (${r.sizes_kb.redacted} KB)</a></p></div>`;
+    $('#main').insertAdjacentHTML('beforeend', html);
+    return;
+  }
+  if (notScanned) {
+    html += `<div class="card"><p class="downloads"><a href="${f(r.downloads.original)}" target="_blank">Original PDF (${r.sizes_kb.original} KB)</a></p></div>`;
+    $('#main').insertAdjacentHTML('beforeend', html);
+    return;
+  }
+  html += `<div class="card"><h2>Automatic verification of the output file</h2><ul class="checks">
+    <li>Every redacted box is solid black in the stored image pixels (${vs.boxes ?? 0} box(es))</li>
+    <li>Everything outside the boxes is unchanged (max mean grey difference ${(vs.outside_diff_max ?? 0).toFixed(2)})</li>
+    <li>No leftover copy of an original scan: ${vs.fragment_probes ?? 0} unique fragments of the original images searched, none found</li>
+    <li>Single file revision, same page count and page sizes</li>
+    ${r.problems.length ? `<li class="error">${r.problems.map(esc).join('<br>')}</li>` : ''}
+    </ul>
+    <p class="downloads" style="margin-top:12px">
+      <a href="${f(r.downloads.original)}" target="_blank">Original PDF (${r.sizes_kb.original} KB)</a>
+      <a href="${f(r.downloads.redacted)}" target="_blank">Redacted PDF (${r.sizes_kb.redacted} KB)</a>
+      ${two ? `<a href="${f(r.downloads.naive_sig)}" target="_blank">Usual method (a), signature pages only (${r.sizes_kb.naive_sig} KB)</a>` : ''}
+      <a href="${f(r.downloads.naive)}" target="_blank">Usual method${two ? ' (b), same boxes' : ''} (${r.sizes_kb.naive} KB)</a></p></div>`;
+  $('#main').insertAdjacentHTML('beforeend', html);
+}
+</script>
+</body>
+</html>

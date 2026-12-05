@@ -1,0 +1,7 @@
+Run 2026-12-05T20:06:08  ->  D:\Thesis\DEFENSE_DEMO\CLI output\run_20261205_200607
+commit a3d4550 (main)
+DocTR on cuda (NVIDIA GeForce RTX 2050); library import 7.0s, model load 3.3s
+documents 3: SAFE 3, NEEDS_REVIEW 0
+pages 8, boxes 32
+per-document wall time: mean 5.64s, median 4.98s, max 8.10s
+run total (incl. model load) 27.8s
